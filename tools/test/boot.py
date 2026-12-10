@@ -1,10 +1,13 @@
-"""Phase 3's check: Game.exe starts and its main loop keeps going.
+"""Game.exe starts and its main loop keeps going; or it reaches a level.
 
 Runs the host headless for N frames (default 3000) and passes if it exits 0
 having shown them all, and the last frame (saved with --shot) isn't blank.
-Needs the game folder and a built host, so it runs here, not in CI.
+--tutorial skips the intros, clicks Single Player, then Tutorial, with
+scripted input (CNCR_AUTO), and checks the last frame in the level (default
+6000 frames: the level is in by about 4500). Needs the game folder and a
+built host, so it runs here, not in CI.
 
-    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES]
+    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial]
 """
 import os
 import struct
@@ -12,6 +15,10 @@ import subprocess
 import sys
 import tempfile
 import time
+
+# From the main menu at 800x600, the pointer starting at the top left: the
+# game draws its own, moved by DirectInput's relative counts, at twice them.
+TUTORIAL = '1500:move:150:78,1600:click,3000:move:-20:-4,3100:click'
 
 
 def bmp_lit(path):
@@ -33,13 +40,17 @@ def bmp_lit(path):
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
+    tutorial = '--tutorial' in argv
+    argv = [a for a in argv if a != '--tutorial']
     host, game = os.path.abspath(argv[0]), argv[1]
-    frames = int(argv[2]) if len(argv) > 2 else 3000
+    frames = int(argv[2]) if len(argv) > 2 else 6000 if tutorial else 3000
+    env = dict(os.environ, CNCR_AUTO=TUTORIAL) if tutorial else None
     with tempfile.TemporaryDirectory() as t:
         shot = os.path.join(t, 'last.bmp')
         start = time.time()
         r = subprocess.run([host, '--game', game, '--run', '--headless', '--windowed', '--frames', str(frames),
-                            '--shot', shot], capture_output=True, text=True, timeout=600)
+                            '--shot', shot] + (['--skip-intro'] if tutorial else []),
+                           capture_output=True, text=True, timeout=900, env=env)
         took = time.time() - start
         log = r.stdout + r.stderr
         done = f'[game] {frames} frames; exiting 0' in log

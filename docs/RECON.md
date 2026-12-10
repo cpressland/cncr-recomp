@@ -98,6 +98,59 @@ answers the file, memory and RIB helpers a game's own audio DLL uses
 | `ARI_____.TTF`, `54251___.TTF` | | | the game's fonts |
 | `00000409.016`, `00000409.256` | | | the Westwood launcher's language resources |
 
+## Starting the game
+
+EA's GPL source ([electronicarts/CnC_Renegade](https://github.com/electronicarts/CnC_Renegade),
+`Code/`) answers what `Game.exe` expects from its launcher and installer.
+These are names and behaviour only, read from the source; nothing in this
+repository comes from it.
+
+**The launcher.** Westwood's launcher (`Code/Launcher`) reads the `.lcf`
+named after itself and runs the program its `RUN=` line names, from the
+game's folder, passing its own arguments on. It may apply a patch first.
+There is no handshake: no mutex, event or argument the game checks for. Steam's
+`Renegade.lcf` says `RUN=game.dat`, which is why Steam runs 1.038. The host
+starts `Game.exe` in the game folder itself, with whatever command line the
+player gives.
+
+**The command line** (`cUserOptions::Parse_Command_Line`, words split on
+spaces). Mostly server and testing switches: `IP=` (override the local
+address), `MULTI`, `REGMOD=` (a suffix on the registry key, so several
+copies keep separate settings), `SLAVE`, `STARTSERVER=` and
+`GAMESPYSERVER=` (dedicated server settings files), `NODX`. Play needs none
+of them.
+
+**One copy at a time.** `SingletonInstanceKeeperClass` refuses to start a
+second copy while one is running. In the host there's only ever one.
+
+**The registry**, under `HKLM\Software\Westwood\Renegade` (`REGMOD=` adds
+to it). WWConfig, the settings program, writes these on Windows; the host
+seeds them instead (Phase 3):
+
+| Key | Values | Notes |
+|---|---|---|
+| `Render` | `RenderDeviceName`, `RenderDeviceWidth`, `RenderDeviceHeight`, `RenderDeviceDepth`, `RenderDeviceWindowed`, `RenderDeviceTextureDepth` | **Required.** At start-up the game loads its display mode from these and gives up if they're missing. WWConfig's defaults are 800x600, 16-bit, fullscreen, 16-bit textures, and the name of the first Direct3D adapter. The device name has to match what our D3D8 reports |
+| `Options` | menu and console settings | written by the game itself |
+| `Debug` | `GameInitInProgress`, `ApplicationCrashVersion`, `DisableLogCopying`, `DisableServerSysInfoCollecting` | `GameInitInProgress` is set while the game starts and cleared once it's up. If it's still set at the next start, the game runs `wwconfig.exe` to fix the graphics settings, so the host must clear it (or answer that `CreateProcess` with a failure) |
+| `WOLSettings` | | Westwood Online, gone |
+| `SOFTWARE\Westwood\WWAudio` | | Miles settings (`WWAudio`) |
+
+## Inside the archives
+
+`tools/mix/mix.py summary GAME/Data`: 30 `MIX1` archives (`always.dat`,
+`Always2.dat`, `always.dbs` and the 27 `.mix`) holding 18,800 files:
+10,218 `.wav`, 3,991 `.w3d` (models), 3,459 `.dds`, 431 `.tga`, 426 `.txt`,
+98 `.wlt`, 47 `.mp3` (music), and the levels' `.ldd`, `.lsd` and `.dep`. No
+vertex or pixel shader files: whatever shaders there are, `Game.exe` holds
+them.
+
+`C&C_Glacier_Flying.mix` carries a `scripts.dll` of its own
+(2,088,960 bytes, PE timestamp `0x3DC1D3A2`, November 2002, MD5
+`9ca4e9bd7696fc0f09dbc56e9488af1d`), an older build than the one beside
+`Game.exe`. Whether the game ever loads it (it would have to copy it out of
+the archive first) is a question for Phase 3. If it does, it's one more
+module to lift.
+
 ## What play doesn't need
 
 `Renegade.exe`, `Game.dat`, `steam_api.dll`, `steam_appid.txt`,

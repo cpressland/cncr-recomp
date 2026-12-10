@@ -1,5 +1,6 @@
-# What can be checked with no game files: the tools compile, the module table
-# is sound, and the lift driver loads against app/pcrecomp.lock's pcrecomp.
+# What can be checked with no game files: the tools compile and pass their
+# tests, the module table is sound, and the lift driver loads against
+# app/pcrecomp.lock's pcrecomp.
 name: ci
 
 on:
@@ -25,7 +26,9 @@ jobs:
           git -C work/pcrecomp fetch -q --depth 1 "https://github.com/$repo" "$ref"
           git -C work/pcrecomp checkout -q FETCH_HEAD
       - name: The tools compile
-        run: .venv/bin/python -I -m py_compile run_lift.py tools/gen/*.py
+        run: .venv/bin/python -I -m py_compile run_lift.py tools/*/*.py
+      - name: The tools' tests
+        run: .venv/bin/python -I tools/test/test_tools.py
       - name: The module table
         run: .venv/bin/python -I tools/gen/modules.py
       - name: The lift driver loads

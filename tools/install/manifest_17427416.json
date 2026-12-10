@@ -1,0 +1,233 @@
+{
+ "buildid": "17427416",
+ "files": {
+  "54251___.TTF": [
+   30093,
+   "60f933c4307da88a80710424ae093e01"
+  ],
+  "ARI_____.TTF": [
+   70788,
+   "918b7612af1843d14fb8a7308f81dcf1"
+  ],
+  "BandTest.dll": [
+   106561,
+   "caae7527388142cc8e24d7f0a8ed2a4d"
+  ],
+  "Data/Always2.dat": [
+   14312685,
+   "efe9dd9457c13ecba6cb9cd8c500399d"
+  ],
+  "Data/C&C_Canyon.mix": [
+   9995689,
+   "290c087c83e3b359a50a68dd2c10ebcc"
+  ],
+  "Data/C&C_City.mix": [
+   9991784,
+   "cb5e769a75fdbad96febaf0ab401a5c1"
+  ],
+  "Data/C&C_City_Flying.mix": [
+   7830909,
+   "eefb752235dc76da83f66a9fc3078cf7"
+  ],
+  "Data/C&C_Complex.mix": [
+   6296313,
+   "0c7dbbb0d73a7cc96be74489360d5046"
+  ],
+  "Data/C&C_Field.mix": [
+   6096775,
+   "5ee6e33d5924878c7eefa47b99b24c4f"
+  ],
+  "Data/C&C_Glacier_Flying.mix": [
+   11488442,
+   "dcd6e1443b7640ac5e552db4ad4782ec"
+  ],
+  "Data/C&C_Glacier_Flying.txt": [
+   1339,
+   "0c64a43d9f4b9b4bcee4ffb707c81d35"
+  ],
+  "Data/C&C_Hourglass.mix": [
+   7261252,
+   "d3b7b303253dc591633ae096ddcbd927"
+  ],
+  "Data/C&C_Islands.mix": [
+   9459039,
+   "463c8a9d64fdf13d013653e0ba6ed209"
+  ],
+  "Data/C&C_Mesa.mix": [
+   9027812,
+   "fb0b026f17a094833589f70bbb8904c3"
+  ],
+  "Data/C&C_Under.mix": [
+   2458705,
+   "e2e5316f0d7d81f2d7468fb7cd3cd7bc"
+  ],
+  "Data/C&C_Volcano.mix": [
+   7900720,
+   "518039623ff8b4c2253e04e6179f9046"
+  ],
+  "Data/C&C_Walls.mix": [
+   6528756,
+   "83e62f7ce95b5ca0a9271a116c289d5b"
+  ],
+  "Data/C&C_Walls_Flying.mix": [
+   5116734,
+   "33cadd79bed40ce97dc0e5fea9eaa7df"
+  ],
+  "Data/M00_Tutorial.mix": [
+   5802816,
+   "d6b929065483df286a342877c1e451b0"
+  ],
+  "Data/M01.mix": [
+   19649062,
+   "6631192468f33f5ac1682fba5bfcdfec"
+  ],
+  "Data/M02.mix": [
+   32792212,
+   "fe878aa88d65de15355db3b514b1a62c"
+  ],
+  "Data/M03.mix": [
+   24827214,
+   "bd91553062db887f22610e0de1368e4d"
+  ],
+  "Data/M04.mix": [
+   19876027,
+   "de3bcd6fe0cd48c293b140b9ae08fb97"
+  ],
+  "Data/M05.mix": [
+   19465027,
+   "83b67615489ad39ebeb20c0c545b657e"
+  ],
+  "Data/M06.mix": [
+   14935779,
+   "b447c68d7d218b9b931c75fd33843a89"
+  ],
+  "Data/M07.mix": [
+   24371382,
+   "6df9e4e2155b39bae26f024d1346755a"
+  ],
+  "Data/M08.mix": [
+   47286469,
+   "175bd17b8f7fb98d1c53f1a4c5eabb1d"
+  ],
+  "Data/M09.mix": [
+   30721980,
+   "77439103386b18fa728376597499b736"
+  ],
+  "Data/M10.mix": [
+   17140974,
+   "1b9f648d3d006cb8fa57b013e64c3cff"
+  ],
+  "Data/M11.mix": [
+   14303231,
+   "ea65dd65c22ca7b4adf1e7a383cdb345"
+  ],
+  "Data/M13.mix": [
+   13188633,
+   "71415ffcd1be91283e050944ea6112ef"
+  ],
+  "Data/Movies/EA_WW.BIK": [
+   3389800,
+   "b18affb689d5a60e75b32bd804570e5e"
+  ],
+  "Data/Movies/R_Finale.BIK": [
+   97519712,
+   "d75cea1a897a3d379eafc0a52b71c727"
+  ],
+  "Data/Movies/R_Intro.BIK": [
+   8428300,
+   "899d8931a5ee7664208e65e35e5172a9"
+  ],
+  "Data/Movies/R_L01.BIK": [
+   41839168,
+   "6dc1b5be02226bbfa7d30b36b96a1a71"
+  ],
+  "Data/Movies/R_L02.BIK": [
+   32505728,
+   "dc3e4fbfb09b9d4e6fbac05e19a4e58c"
+  ],
+  "Data/Movies/R_L03.BIK": [
+   27974352,
+   "89c01f8fdcc5a9cdfebb1396d8e62354"
+  ],
+  "Data/Movies/R_L04.BIK": [
+   13895440,
+   "6949f823eb7c97e29bc433fc7e715355"
+  ],
+  "Data/Movies/R_L05.BIK": [
+   35493580,
+   "a18b1e016c41d402167f56b6bfef0e2f"
+  ],
+  "Data/Movies/R_L06.BIK": [
+   5454892,
+   "1cbb56f708161e3efe3882dc5ec28489"
+  ],
+  "Data/Movies/R_L07.BIK": [
+   21939768,
+   "ce69c4939382a1b7be0a60a92dd5723e"
+  ],
+  "Data/Movies/R_L08.BIK": [
+   33724196,
+   "e0da624bba8bd3e5e03089471bbed60e"
+  ],
+  "Data/Movies/R_L09.BIK": [
+   13000812,
+   "17ad8a1c58f2c42799292be4619c9b90"
+  ],
+  "Data/Movies/R_L10.BIK": [
+   15408612,
+   "4da1971e110bc53b6e4eafcc608eaf49"
+  ],
+  "Data/Movies/R_L11.BIK": [
+   20212748,
+   "1fae5c98d67d6c847eef825f8c5d18a3"
+  ],
+  "Data/Skirmish00.mix": [
+   1912948,
+   "fe3dc87bc48de7a60eb633154ca4e1da"
+  ],
+  "Data/WWAudio.ini": [
+   246,
+   "4d23b3a5fb354b1839111e0dbcc191db"
+  ],
+  "Data/always.dat": [
+   578539390,
+   "da9cba00127ba8a2d0a9b7d0c9b39c94"
+  ],
+  "Data/always.dbs": [
+   8542026,
+   "73699e33b129ea1b55f233ad8febcf01"
+  ],
+  "Data/gamespylogo.TGA": [
+   87364,
+   "dcdf62f25cfe33c398509f52de6e3c3b"
+  ],
+  "Data/stylemgr.ini": [
+   1148,
+   "6ea2355edfcc7bf66dde468edf0cb4cf"
+  ],
+  "Data/svrcfg_cnc.ini": [
+   794,
+   "57dfee27904556eb9034f908b797efe3"
+  ],
+  "Game.exe": [
+   4818992,
+   "c809d32212e3c2cc60b5d879139b8a07"
+  ],
+  "Mp3dec.asi": [
+   126464,
+   "d7f5a1c323f4e0897c2ca34be40faf83"
+  ],
+  "Mss32.dll": [
+   350208,
+   "a60933a3e0b68d6deb0b5833398d4d6a"
+  ],
+  "Mssfast.m3d": [
+   63488,
+   "658967939e502a4f7bce3de4102f0129"
+  ],
+  "Scripts.dll": [
+   2281536,
+   "59d71c74d6d9f678b97e79c1089f13dd"
+  ]
+ }
+}

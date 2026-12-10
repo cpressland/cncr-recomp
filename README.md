@@ -10,11 +10,12 @@ among them) with a Vulkan one. It's built on the
 [stl-recomp](https://github.com/cpressland/stl-recomp) and
 [jpog-recomp](https://github.com/cpressland/jpog-recomp).
 
-**Status: Phase 1 of [the plan](docs/PLAN.md).** The game folder is built
-from a Steam install, with every file checked against the build's manifest.
-The module table, the analysis and the lift driver work: `BandTest.dll`
-lifts to C with no errors, and the result compiles. Next is lifting
-`Game.exe` itself (Phase 2). There's nothing to play yet. [docs/RECON.md](docs/RECON.md)
+**Status: Phase 2 of [the plan](docs/PLAN.md).** The game folder is built
+from a Steam install, with every file checked against the build's manifest,
+and all six modules (`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and
+Miles with its two software providers) lift to C with no errors: 51,369
+functions in 8.2 million lines. Next is a host to run them (Phase 3).
+There's nothing to play yet. [docs/RECON.md](docs/RECON.md)
 has the survey, and [the issues](https://github.com/cpressland/cncr-recomp/issues)
 track each phase.
 
@@ -99,10 +100,17 @@ Then, with `GAME` the game folder (`game/` above):
 cmake -S . -B build-macos -G Ninja && cmake --build build-macos
 ```
 
-`analyse.py` and `run_lift.py` take module names to do only some of them, for
-example `bandtest` alone (`run_lift.py --modules bandtest`, then
+The analysis takes about 2½ minutes, the lift about 2, and the compile about
+5 on a 10-core Mac. `analyse.py` and
+`run_lift.py` take module names to do only some of them, for example
+`bandtest` alone (`run_lift.py --modules bandtest`, then
 `cmake -DGEN_DIR=...`). Until there's a host (Phase 3), the build only
 compiles the lifted C.
+
+`tools/gen/symbols.py` names functions from EA's GPL source
+([electronicarts/CnC_Renegade](https://github.com/electronicarts/CnC_Renegade),
+cloned into `work/CnC_Renegade`) by the strings they use, for reading traces.
+The lift doesn't use them.
 
 | Module | Base | What |
 |---|---|---|
@@ -122,6 +130,7 @@ compiles the lifted C.
 | `tools/gen/modules.py` | the modules, their bases and builds, with `check()` |
 | `tools/gen/rebase.py` | moves a DLL to its base (from stl-recomp) |
 | `tools/gen/analyse.py` | the lift's inputs: pcrecomp's PE analysis, RTTI and disassembly, plus `data_code_ptrs.py` |
+| `tools/gen/symbols.py` | names for lifted functions, from EA's source |
 | `tools/gen/data_code_ptrs.py` | code reached only through data (from tpw-recomp, by way of stl and jpog) |
 | `run_lift.py` | the lift driver (from jpog-recomp) |
 | `app/pcrecomp.lock` | the pcrecomp commit this builds with |

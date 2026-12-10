@@ -10,10 +10,11 @@ among them) with a Vulkan one. It's built on the
 [stl-recomp](https://github.com/cpressland/stl-recomp) and
 [jpog-recomp](https://github.com/cpressland/jpog-recomp).
 
-**Status: Phase 0 of [the plan](docs/PLAN.md), the scaffold.** The module
-table, the analysis and the lift driver work: `BandTest.dll` lifts to C with
-no errors, and the result compiles. Next is the game folder (Phase 1), then
-`Game.exe` itself. There's nothing to play yet. [docs/RECON.md](docs/RECON.md)
+**Status: Phase 1 of [the plan](docs/PLAN.md).** The game folder is built
+from a Steam install, with every file checked against the build's manifest.
+The module table, the analysis and the lift driver work: `BandTest.dll`
+lifts to C with no errors, and the result compiles. Next is lifting
+`Game.exe` itself (Phase 2). There's nothing to play yet. [docs/RECON.md](docs/RECON.md)
 has the survey, and [the issues](https://github.com/cpressland/cncr-recomp/issues)
 track each phase.
 
@@ -47,6 +48,32 @@ steamcmd +@sSteamCmdForcePlatformType windows +force_install_dir "$HOME/Games/Cn
 The first time, it asks for your password and Steam Guard code. 1.5 GB
 downloads to `~/Games/CnCRenegade`.
 
+## The game folder
+
+You need Python 3.10+ and [uv](https://docs.astral.sh/uv/):
+
+```
+uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python -I tools/install/install.py --steam ~/Games/CnCRenegade
+```
+
+Leave out `--steam` to use the copy the Steam client installed (it looks
+through Steam's library folders, the Flatpak and Snap Steams included). Or
+use `--steamcmd YOUR_STEAM_NAME` to fetch the game with steamcmd first, into
+`~/Games/CnCRenegade` (`--steamcmd-dir` for elsewhere).
+
+It checks all 57 files play needs (1.37 GB: `Game.exe`, the DLLs lifted with
+it, the fonts, and `Data/`) against `tools/install/manifest_17427416.json`,
+then copies them into `game/` in `~/Library/Application Support/CnC Renegade`
+on a Mac, or `~/.local/share/cnc-renegade` on Linux (`--dest` for elsewhere).
+On a Mac the copy is an APFS clone, so it takes seconds and no extra space.
+Your Steam install is only read, never changed. Run it again and it does
+nothing unless the build or the folder changed; `--status` says what a run
+would redo. Saves and settings in `game/` survive a reinstall.
+
+`tools/mix/mix.py` lists and extracts the game's `MIX1` archives (`list`,
+`extract`, `summary`), for looking into the data.
+
 ### From a retail disc
 
 Installing from a disc image of the retail release (patched to 1.037) is
@@ -55,17 +82,15 @@ planned for once the Steam version is done
 
 ## The lift
 
-You need Python 3.10+ with [uv](https://docs.astral.sh/uv/), CMake, Ninja, a C
-compiler, and pcrecomp at `app/pcrecomp.lock`'s commit, in `work/pcrecomp`
-(or `PCRECOMP=DIR`):
+You need CMake, Ninja, a C compiler, and pcrecomp at `app/pcrecomp.lock`'s
+commit, in `work/pcrecomp` (or `PCRECOMP=DIR`):
 
 ```
-uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 git clone https://github.com/sp00nznet/pcrecomp work/pcrecomp
 git -C work/pcrecomp checkout $(sed -n 's/^ref=//p' app/pcrecomp.lock)
 ```
 
-Then, with `GAME` the Steam install folder:
+Then, with `GAME` the game folder (`game/` above):
 
 ```
 .venv/bin/python -I tools/gen/modules.py GAME            # the modules are the supported build
@@ -91,6 +116,9 @@ compiles the lifted C.
 
 | Path | What |
 |---|---|
+| `tools/install/install.py` | the game folder from a Steam install: `steam.py` finds it, `manifest.py` says what it holds |
+| `tools/mix/mix.py` | the `MIX1` archives |
+| `tools/test/` | tests that need no game files |
 | `tools/gen/modules.py` | the modules, their bases and builds, with `check()` |
 | `tools/gen/rebase.py` | moves a DLL to its base (from stl-recomp) |
 | `tools/gen/analyse.py` | the lift's inputs: pcrecomp's PE analysis, RTTI and disassembly, plus `data_code_ptrs.py` |

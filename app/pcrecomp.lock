@@ -1,5 +1,9 @@
-# The pcrecomp this project builds with: sp00nznet/pcrecomp at the commit
-# below. What it lacks goes upstream as a pull request, and this moves to the
-# commit that merges it (or, until then, to the branch it is on).
-repository=sp00nznet/pcrecomp
-ref=a23ba8b9f765946714590b475222050608df9bfa
+# The pcrecomp this project builds with: the repository and commit below.
+# What pcrecomp lacks goes upstream (sp00nznet/pcrecomp) as a pull request;
+# until it merges, this names the branch's commit on cpressland/pcrecomp, and
+# afterwards the upstream commit that merged it.
+#
+# Now: sp00nznet/pcrecomp main (a23ba8b) plus
+#   eh32-vc6-eh-prolog  lift/eh32: VC6's _EH_prolog frames
+repository=cpressland/pcrecomp
+ref=9696ffbfd370cce798458db20bbe96abf57b3a2c

@@ -1,9 +1,15 @@
 # The pcrecomp this project builds with: the repository and commit below.
 # What pcrecomp lacks goes upstream (sp00nznet/pcrecomp) as a pull request;
-# until it merges, this names the branch's commit on cpressland/pcrecomp, and
-# afterwards the upstream commit that merged it.
+# until it merges, this names a commit on cpressland/pcrecomp's branch cncr
+# (upstream main with each pending branch merged in), and afterwards the
+# upstream commit that has them all.
 #
 # Now: sp00nznet/pcrecomp main (a23ba8b) plus
-#   eh32-vc6-eh-prolog  lift/eh32: VC6's _EH_prolog frames (sp00nznet/pcrecomp#268)
+#   eh32-vc6-eh-prolog   lift/eh32: VC6's _EH_prolog frames (sp00nznet/pcrecomp#268)
+#   win32hle-static-tls  win32hle: static TLS in every thread's TIB (not yet proposed)
+#   win32hle-eh32        win32hle: guest C++ exceptions (from the stl branch, not yet proposed)
+#   win32hle-screen-flip win32hle: hle_screen_flip (from the stl branch, not yet proposed)
+#   win32hle-system-d3d8 win32hle: d3d8, d3d9 and dinput8 as system modules (not yet proposed)
+#   win32hle-setthreadname win32hle: RaiseException(SetThreadName) returns (not yet proposed)
 repository=cpressland/pcrecomp
-ref=9696ffbfd370cce798458db20bbe96abf57b3a2c
+ref=89745cf825ae46e1b4cbaadb33d2ad5b0c4d8359

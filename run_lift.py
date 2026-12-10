@@ -17,6 +17,8 @@ to another module's export, the call finds that module's lifted function.
 * Game.exe links MSVC 6's C runtime in, so its setjmp is the game's own
   code, not an import: SETJMP_FUNCTIONS names it, by address, and each call
   to it gets a landing pad after it, as an imported one would.
+* setjmp and longjmp, linked into Game.exe and Miles, are the host's
+  (HOOK_FUNCTIONS).
 * `cpuid` asks the host (cncr_cpuid).
 
     python3 run_lift.py --work work/analysis --out work/gen
@@ -76,6 +78,18 @@ SETJMP_IMPORTS = (b'_setjmp3', b'_setjmp', b'setjmp')
 SETJMP_FUNCTIONS = {
     'game': (0x007CBFE4,),
     'mss32': (0x0142FCB8,),     # at its lifted base (0x01400000)
+}
+
+# Functions whose body is the host's: module -> {address: C function}. The C
+# runtime's setjmp and longjmp, linked into Game.exe and Miles: lifted, setjmp
+# would save a return address the lifted call never pushed, and longjmp would
+# jump into the middle of a C function (src/host/setjmp.c does both instead).
+# And Game.exe's own _CxxThrowException (found by the exception record it
+# copies, 0xE06D7363): lifted, it would RaiseException, which win32hle can't
+# dispatch; win32hle's eh32 runs the guest's catch from its own data instead.
+HOOK_FUNCTIONS = {
+    'game': {0x007CBFE4: 'cncr_setjmp3', 0x007CBF68: 'cncr_longjmp', 0x0079208A: 'hle_eh_throw'},
+    'mss32': {0x0142FCB8: 'cncr_setjmp3', 0x0142FD34: 'cncr_longjmp'},
 }
 
 # Functions per .c file, and no file over this many bytes of C (a function
@@ -210,6 +224,7 @@ def lift_module(m, out, idx, entries, log):
     """Lift one module into out/, chunk files from idx; returns (next idx, stats)."""
     byaddr, injected = m.catalog()
     hooks = {m.exports[n]: fn for n, fn in HOOK_EXPORTS.get(m.name, {}).items()}
+    hooks.update(HOOK_FUNCTIONS.get(m.name, {}))
     missing = set(HOOK_EXPORTS.get(m.name, {})) - set(m.exports)
     if missing:
         sys.exit(f'{m.name} has no export {", ".join(sorted(missing))} to hook')

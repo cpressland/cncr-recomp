@@ -50,7 +50,7 @@ Rough estimates; jpog's D3D8 stack should save most of the renderer phase.
 - [x] [#3](https://github.com/cpressland/cncr-recomp/issues/3) Phase 0: scaffold (a day)
 - [x] [#4](https://github.com/cpressland/cncr-recomp/issues/4) Phase 1: Steam install to game folder (1–2 days)
 - [x] [#5](https://github.com/cpressland/cncr-recomp/issues/5) Phase 2: catalog and lift (1 week)
-- [ ] [#6](https://github.com/cpressland/cncr-recomp/issues/6) Phase 3: boot to a black window (1–2 weeks)
+- [x] [#6](https://github.com/cpressland/cncr-recomp/issues/6) Phase 3: boot to a black window (1–2 weeks)
 - [ ] [#7](https://github.com/cpressland/cncr-recomp/issues/7) Phase 4: Direct3D 8 on Metal and Vulkan (2–4 weeks; most of it is jpog's)
 - [ ] [#8](https://github.com/cpressland/cncr-recomp/issues/8) Phase 5: sound, movies, input (1–2 weeks, alongside 4)
 - [ ] [#9](https://github.com/cpressland/cncr-recomp/issues/9) Phase 6: the single-player campaign, end to end (2–3 weeks)

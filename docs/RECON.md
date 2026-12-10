@@ -247,3 +247,21 @@ and plays both intro movies through its own main loop. 40,000 frames
 `app/pcrecomp.lock` names `cpressland/pcrecomp`'s `cncr` branch: upstream
 main with each of those branches merged in. Each branch sits on upstream
 main by itself, to be proposed upstream.
+
+## The front end
+
+With `--skip-intro` (the game's own `Options\SkipAllIntroMovies` and
+`IntroMovieSkipAllowed`, which its console sets; without them the movies
+can't be skipped) the game goes straight to its main menu, and draws it
+whole. Two things stood in the way:
+
+- **Miles' mixer** called routines the lift hadn't got: `Mss32.dll`'s
+  hand-written `MSSMIXER` section keeps a table of 128 entry points in the
+  middle of its code (`0x0143DDEA`), which the disassembler read as
+  instructions. `tools/gen/imm_code_ptrs.py` now also takes a run of 16 or
+  more dwords in a code section, all pointing into that section, as such a
+  table, and seeds the targets no catalogued function covers: 70 in Miles.
+- **The menus had no words.** W3D renders its fonts a glyph at a time with
+  `ExtTextOutW` into a 24-bit DIB section and reads the pixels back, and
+  win32hle's GDI couldn't draw into a 24-bit bitmap. pcrecomp branch
+  `win32hle-gdi-24bpp`.

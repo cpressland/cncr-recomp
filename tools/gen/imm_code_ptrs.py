@@ -17,6 +17,17 @@ already there are read too, from their start to their first ret (a
 constructor table's entry, found by data_code_ptrs.py, is what registers the
 destructor), and so are the ones this finds, until no more turn up.
 
+Hand-written code keeps its tables beside it. Miles' mixer (Mss32.dll's
+MSSMIXER section) has a table of 128 entry points into its own routines in
+the middle of its code, which the disassembler read as instructions; the
+routines it names, reached only through it, weren't lifted. So a run of
+TABLE_RUN or more consecutive dwords inside a code section, every one of
+them an address in that same section, is taken as such a table, and each of
+its targets that no catalogued function covers is seeded, function start or
+not: a run that long doesn't happen by chance. (A switch's jump table is
+such a run too, but its targets are inside the function that uses it,
+already lifted, so it adds nothing.)
+
     .venv/bin/python -I tools/gen/imm_code_ptrs.py MODULE functions.json run_seeds.json
 """
 import bisect
@@ -29,6 +40,7 @@ import pefile
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 
 PAD = {0xCC, 0x90, 0xC3}
+TABLE_RUN = 16
 
 
 def main(argv):
@@ -83,9 +95,27 @@ def main(argv):
             known.add(va)
             work.append((va, None))
             added += 1
+    tables = 0
+    for lo, hi in code:
+        at = lo
+        while at + 4 <= hi:
+            n = 0
+            while at + 4 * (n + 1) <= hi and lo <= int.from_bytes(img[at - base + 4 * n:at - base + 4 * n + 4], 'little') < hi:
+                n += 1
+            if n < TABLE_RUN:
+                at += 1
+                continue
+            tables += 1
+            for k in range(n):
+                va = int.from_bytes(img[at - base + 4 * k:at - base + 4 * k + 4], 'little')
+                if va not in known and not covered(va):
+                    seeds.append({'address': va, 'from': at + 4 * k})
+                    known.add(va)
+                    added += 1
+            at += 4 * n
     with open(seeds_path, 'w') as f:
         json.dump(seeds, f, indent=2)
-    print(f'{added} code addresses found as immediates -> {seeds_path}')
+    print(f'{added} code addresses found as immediates and in {tables} tables in code -> {seeds_path}')
 
 
 if __name__ == '__main__':

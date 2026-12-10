@@ -10,13 +10,13 @@ among them) with a Vulkan one. It's built on the
 [stl-recomp](https://github.com/cpressland/stl-recomp) and
 [jpog-recomp](https://github.com/cpressland/jpog-recomp).
 
-**Status: Phase 3 of [the plan](docs/PLAN.md).** All six modules
-(`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and Miles with its two
-software providers) lift to C with no errors, and the host runs them:
-`Game.exe` starts, opens its Direct3D 8 device on Metal, starts Miles' mixer,
-and plays the EA and Renegade intro movies through its own main loop, for as
-long as it's left. There's no input yet, so it can't get past them to the
-front end (Phase 5).
+**Status: Phase 4 of [the plan](docs/PLAN.md), the front end.** All six
+modules (`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and Miles with its
+two software providers) lift to C with no errors, and the host runs them:
+`Game.exe` starts, opens its Direct3D 8 device on Metal, starts Miles'
+mixer, plays the intro movies, and draws its main menu, words and all. Next
+is getting into a level: the mouse through DirectInput 8 (Phase 5), and what
+a level asks of Direct3D 8.
 
 ## Getting the game
 
@@ -117,6 +117,10 @@ build-macos/cncr --game GAME --run --headless --windowed --frames 3000 --shot la
 python3 -I tools/test/boot.py build-macos/cncr GAME
 ```
 
+`--skip-intro` sets the game's own options to skip the intro movies and
+let Escape end one. `CNCR_AUTO` plays scripted input in a headless run, for
+tests: `CNCR_AUTO="300:esc,600:click,900:shot:menu.bmp"` (also `enter`,
+`space`, the arrows, `tab`, `move:DX:DY`).
 `--size WxH` picks the display mode (800x600 by default, WWConfig's),
 `--verbose` lists each module and stub and the Direct3D 8 calls made, and
 `--trace` every import call. What the game writes (its settings, saves and

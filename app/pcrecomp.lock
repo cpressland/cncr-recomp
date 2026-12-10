@@ -11,5 +11,6 @@
 #   win32hle-screen-flip win32hle: hle_screen_flip (from the stl branch, not yet proposed)
 #   win32hle-system-d3d8 win32hle: d3d8, d3d9 and dinput8 as system modules (not yet proposed)
 #   win32hle-setthreadname win32hle: RaiseException(SetThreadName) returns (not yet proposed)
+#   win32hle-gdi-24bpp   win32hle gdi: 24-bit DCs draw and take text (not yet proposed)
 repository=cpressland/pcrecomp
-ref=89745cf825ae46e1b4cbaadb33d2ad5b0c4d8359
+ref=5796c16200dbd6edae704681d28b66654090124e

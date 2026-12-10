@@ -4,6 +4,6 @@
 # afterwards the upstream commit that merged it.
 #
 # Now: sp00nznet/pcrecomp main (a23ba8b) plus
-#   eh32-vc6-eh-prolog  lift/eh32: VC6's _EH_prolog frames
+#   eh32-vc6-eh-prolog  lift/eh32: VC6's _EH_prolog frames (sp00nznet/pcrecomp#268)
 repository=cpressland/pcrecomp
 ref=9696ffbfd370cce798458db20bbe96abf57b3a2c

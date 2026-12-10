@@ -42,6 +42,17 @@ void cncr_skip_intro(void) {
     hle_reg_set_dword(HKLM, KEY "\\Options", "IntroMovieSkipAllowed", 1);
 }
 
+/* What the command line asked for (--windowed, --size), over the player's
+ * saved display mode: the game writes it back each run, so a mode given once
+ * stays until another is given. -1 or 0: leave it as saved. */
+void cncr_display_override(int windowed, int width, int height) {
+    if (windowed >= 0) hle_reg_set_dword(HKLM, KEY "\\Render", "RenderDeviceWindowed", (uint32_t)windowed);
+    if (width > 0 && height > 0) {
+        hle_reg_set_dword(HKLM, KEY "\\Render", "RenderDeviceWidth", (uint32_t)width);
+        hle_reg_set_dword(HKLM, KEY "\\Render", "RenderDeviceHeight", (uint32_t)height);
+    }
+}
+
 void cncr_clear_init_flag(void) {
     hle_reg_set_dword(HKLM, KEY "\\Debug", "GameInitInProgress", 0);
 }

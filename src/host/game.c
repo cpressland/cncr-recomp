@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "win32hle.h"
 #include "cncr.h"
@@ -119,8 +120,15 @@ const char *cncr_shot;                          /* --shot: the last frame, as a 
 void cncr_game_on_present(void) {
     cncr_frames++;
     auto_tick(cncr_frames);
-    if (cncr_verbose && (cncr_frames == 1 || cncr_frames % 600 == 0))
-        fprintf(stderr, "[game] frame %d\n", cncr_frames);
+    if (cncr_verbose && (cncr_frames == 1 || cncr_frames % 300 == 0)) {     /* and how fast, since the last */
+        static struct timespec last;
+        struct timespec now;
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        double dt = (now.tv_sec - last.tv_sec) + (now.tv_nsec - last.tv_nsec) / 1e9;
+        if (cncr_frames > 1) fprintf(stderr, "[game] frame %d, %.1f a second\n", cncr_frames, 300 / dt);
+        else fprintf(stderr, "[game] frame 1\n");
+        last = now;
+    }
     if (max_frames > 0 && cncr_frames >= max_frames) {
         fprintf(stderr, "[game] %d frames; exiting 0\n", cncr_frames);
         if (cncr_shot) fprintf(stderr, "[game] %s %s\n", cncr_d3d8_shot(cncr_shot) ? "wrote" : "could not write", cncr_shot);

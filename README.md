@@ -16,9 +16,10 @@ two software providers) lift to C with no errors, and the host runs them.
 The game plays its intro movies, draws its menus, and loads and runs the
 tutorial level on Direct3D 8 on Metal: the base, its people, the sky and the
 HUD, with the view turned by the mouse. The keyboard and mouse play it
-(walk, aim, fire), and the sound is right: the menu's music, recorded from
-the game, matches ffmpeg's own decoding of the same MP3. Not yet tried: a
-visible window, a whole level, and Linux.
+(walk, aim, fire), the sound is right (the menu's music, recorded from the
+game, matches ffmpeg's own decoding of the same MP3), and it runs in a
+window on the desktop at the display's rate, at 800x600 or larger. Not yet
+tried: full screen, a whole level, and Linux.
 
 ## Getting the game
 
@@ -134,7 +135,12 @@ twice their size, so `move` is what aims it. In the tutorial,
 draws the pistol and fires it (the tutorial starts with it put away).
 `CNCR_WAV=FILE` writes everything the game plays to a WAV, and `--headless`
 runs are silent (SDL's dummy audio driver, which still mixes in real time).
-`--size WxH` picks the display mode (800x600 by default, WWConfig's),
+Without `--headless` it opens a window (F11 for full screen, F12 for the
+scaling, Ctrl+Cmd to let go of the mouse, which the game holds while it
+runs) paced to the display: 58 to 60 frames a second in the tutorial on an
+M1 Pro. `--size WxH` picks the display mode (800x600 by default, WWConfig's;
+the game keeps the last mode it ran in, and `--size` and `--windowed` win
+over it),
 `--verbose` lists each module and stub and the Direct3D 8 calls made, and
 `--trace` every import call. What the game writes (its settings, saves and
 registry) goes to `User/` beside the game folder, which is left as it was.

@@ -74,7 +74,7 @@ static void usage(void) {
            "  --frames N    end the run, exit 0, after N frames shown\n"
            "  --shot FILE   ...and save the last of them as a BMP\n"
            "  --windowed    in a window (the game's RenderDeviceWindowed), not full screen\n"
-           "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's)\n"
+           "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's; then what it saved)\n"
            "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
            "  --headless    no window, and sound to no device (for tests)\n"
            "CNCR_WAV=FILE  everything the game plays, written to FILE as a WAV\n"
@@ -85,7 +85,7 @@ static void usage(void) {
 
 __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     const char *game = "game";
-    int run = 0, frames = 0, windowed = 0, width = 800, height = 600, skip_intro = 0;
+    int run = 0, frames = 0, windowed = 0, width = 800, height = 600, skip_intro = 0, size_given = 0;
     setvbuf(stderr, NULL, _IONBF, 0);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--game") && i + 1 < argc) game = argv[++i];
@@ -101,6 +101,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
             cncr_shot = path;
         }
         else if (!strcmp(argv[i], "--size") && i + 1 < argc) {
+            size_given = 1;
             if (sscanf(argv[++i], "%dx%d", &width, &height) != 2 || width < 320 || height < 200) {
                 fprintf(stderr, "--size wants WxH, such as 1024x768\n");
                 return 1;
@@ -143,6 +144,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     if (chdir(full) != 0) { fprintf(stderr, "cannot enter %s\n", full); return 1; }
     cncr_seed_registry(windowed, width, height);
     setup_user_dir(full);                    /* the player's registry, over the seed */
+    cncr_display_override(windowed ? 1 : -1, size_given ? width : 0, size_given ? height : 0);
     cncr_clear_init_flag();
     if (skip_intro) cncr_skip_intro();
     int bad = cncr_attach_dlls();

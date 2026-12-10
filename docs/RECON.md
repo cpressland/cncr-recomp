@@ -204,3 +204,46 @@ more strings), 665 of Scripts.dll's and 2 of BandTest.dll's. Methods defined
 inside a class body are named without their class. The names are a work
 file (`work/analysis/<module>/symbols.json`), for traces and debugging only.
 
+
+## The first boot
+
+`Game.exe` runs on the host (`src/host`): it starts, finds its display
+mode in the registry, opens a Direct3D 8 device on Metal, starts Miles,
+and plays both intro movies through its own main loop. 40,000 frames
+(43 s, headless) ran with no fault. What it took to get there, in order:
+
+- **Static TLS.** `Game.exe` has 8 bytes of `__declspec(thread)` data, read
+  through fs:[0x2C] on the way to the front end (`sub_005D9B10`), and win32hle
+  gave threads no TLS block. pcrecomp branch `win32hle-static-tls`:
+  `hle_set_static_tls`, which the loader calls with the module's TLS
+  directory.
+- **C++ exceptions.** The C runtime is linked in, so `_CxxThrowException` is
+  the game's own (`0x0079208A`, found by the `0xE06D7363` record it copies).
+  It's hooked to win32hle's `hle_eh_throw` (`run_lift.py` `HOOK_FUNCTIONS`),
+  from pcrecomp branch `win32hle-eh32`, which is jpog-recomp's and
+  stl-recomp's win32hle eh32 work.
+- **setjmp and longjmp**, linked into `Game.exe` and Miles, are hooked to
+  the host's (`src/host/setjmp.c`).
+- **The working folder.** The game checks it was started in its own folder
+  by finding `data\always.dat` with `SearchPathA`, which win32hle hasn't got
+  (`src/host/shims.c`).
+- **A destructor only `atexit` knew of** (`0x006A2220`), registered with
+  `push offset dtor; call _atexit` from a static constructor. Neither the
+  disassembler nor `data_code_ptrs.py` sees such a function.
+  `tools/gen/imm_code_ptrs.py` seeds code addresses found as immediates.
+- **`LoadLibraryA("D3D8.DLL")`.** The game loads Direct3D 8 and DirectInput 8
+  by name, and win32hle didn't count either as a system module. pcrecomp
+  branch `win32hle-system-d3d8`.
+- **SetThreadName.** Miles names its mixer thread with exception
+  `0x406D1388`, which win32hle's `RaiseException` stopped on. pcrecomp branch
+  `win32hle-setthreadname`.
+- **`hle_screen_flip`**, which jpog's Metal Direct3D presents through, is
+  only on `cpressland/pcrecomp` (stl-recomp's branch). pcrecomp branch
+  `win32hle-screen-flip`.
+- **Winsock.** `BandTest.dll` imports WS2_32 by ordinal, and those are
+  WSOCK32's. `Game.exe` needs `__WSAFDIsSet` and `shutdown`, which win32hle
+  lacks.
+
+`app/pcrecomp.lock` names `cpressland/pcrecomp`'s `cncr` branch: upstream
+main with each of those branches merged in. Each branch sits on upstream
+main by itself, to be proposed upstream.

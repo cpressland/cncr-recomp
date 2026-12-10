@@ -10,14 +10,13 @@ among them) with a Vulkan one. It's built on the
 [stl-recomp](https://github.com/cpressland/stl-recomp) and
 [jpog-recomp](https://github.com/cpressland/jpog-recomp).
 
-**Status: Phase 2 of [the plan](docs/PLAN.md).** The game folder is built
-from a Steam install, with every file checked against the build's manifest,
-and all six modules (`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and
-Miles with its two software providers) lift to C with no errors: 51,369
-functions in 8.2 million lines. Next is a host to run them (Phase 3).
-There's nothing to play yet. [docs/RECON.md](docs/RECON.md)
-has the survey, and [the issues](https://github.com/cpressland/cncr-recomp/issues)
-track each phase.
+**Status: Phase 3 of [the plan](docs/PLAN.md).** All six modules
+(`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and Miles with its two
+software providers) lift to C with no errors, and the host runs them:
+`Game.exe` starts, opens its Direct3D 8 device on Metal, starts Miles' mixer,
+and plays the EA and Renegade intro movies through its own main loop, for as
+long as it's left. There's no input yet, so it can't get past them to the
+front end (Phase 5).
 
 ## Getting the game
 
@@ -107,6 +106,24 @@ The analysis takes about 2½ minutes, the lift about 2, and the compile about
 `cmake -DGEN_DIR=...`). Until there's a host (Phase 3), the build only
 compiles the lifted C.
 
+## Running it
+
+The host needs SDL2 and SDL2_ttf, and ffmpeg for the movies (`brew install
+sdl2 sdl2_ttf ffmpeg`). After the build:
+
+```
+build-macos/cncr --game GAME --run --windowed
+build-macos/cncr --game GAME --run --headless --windowed --frames 3000 --shot last.bmp
+python3 -I tools/test/boot.py build-macos/cncr GAME
+```
+
+`--size WxH` picks the display mode (800x600 by default, WWConfig's),
+`--verbose` lists each module and stub and the Direct3D 8 calls made, and
+`--trace` every import call. What the game writes (its settings, saves and
+registry) goes to `User/` beside the game folder, which is left as it was.
+[docs/d3d8-calls.md](docs/d3d8-calls.md) is what the game has asked of
+Direct3D 8 so far.
+
 `tools/gen/symbols.py` names functions from EA's GPL source
 ([electronicarts/CnC_Renegade](https://github.com/electronicarts/CnC_Renegade),
 cloned into `work/CnC_Renegade`) by the strings they use, for reading traces.
@@ -126,11 +143,13 @@ The lift doesn't use them.
 |---|---|
 | `tools/install/install.py` | the game folder from a Steam install: `steam.py` finds it, `manifest.py` says what it holds |
 | `tools/mix/mix.py` | the `MIX1` archives |
-| `tools/test/` | tests that need no game files |
+| `src/host/` | the host: `loader.c` maps and binds the modules, `shims.c` the Win32 calls win32hle lacks, `registry.c` what WWConfig would write, Direct3D 8 in `d3d8.c`, `ff.c`, `dxso.c`, `d3d_metal.m` and `d3d_vulkan.c` (from jpog-recomp) |
+| `tools/test/` | `test_tools.py` needs no game files; `boot.py` runs the game |
 | `tools/gen/modules.py` | the modules, their bases and builds, with `check()` |
 | `tools/gen/rebase.py` | moves a DLL to its base (from stl-recomp) |
 | `tools/gen/analyse.py` | the lift's inputs: pcrecomp's PE analysis, RTTI and disassembly, plus `data_code_ptrs.py` |
 | `tools/gen/symbols.py` | names for lifted functions, from EA's source |
+| `tools/gen/imm_code_ptrs.py` | code reached only through an immediate: `atexit`'s destructors and the like |
 | `tools/gen/data_code_ptrs.py` | code reached only through data (from tpw-recomp, by way of stl and jpog) |
 | `run_lift.py` | the lift driver (from jpog-recomp) |
 | `app/pcrecomp.lock` | the pcrecomp commit this builds with |

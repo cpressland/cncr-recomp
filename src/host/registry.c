@@ -35,6 +35,13 @@ void cncr_seed_registry(int windowed, int width, int height) {
                 windowed ? "windowed" : "full screen");
 }
 
+/* --skip-intro: the game's own options (Options\SkipAllIntroMovies, which
+ * its console sets, and IntroMovieSkipAllowed, which lets Escape end one). */
+void cncr_skip_intro(void) {
+    hle_reg_set_dword(HKLM, KEY "\\Options", "SkipAllIntroMovies", 1);
+    hle_reg_set_dword(HKLM, KEY "\\Options", "IntroMovieSkipAllowed", 1);
+}
+
 void cncr_clear_init_flag(void) {
     hle_reg_set_dword(HKLM, KEY "\\Debug", "GameInitInProgress", 0);
 }

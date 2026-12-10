@@ -18,7 +18,9 @@ import sys
 import tempfile
 import time
 
-# From the main menu at 800x600, the pointer starting at the top left: the
+# From the main menu at 800x600 (--size: the game keeps the last mode it
+# ran in, and the clicks are where 800x600 puts the buttons), the pointer
+# starting at the top left: the
 # game draws its own, moved by DirectInput's relative counts, at twice them.
 TUTORIAL = '1500:move:150:78,1600:click,3000:move:-20:-4,3100:click'
 
@@ -54,7 +56,8 @@ def main(argv):
         if sound:
             env['CNCR_WAV'] = wav
         start = time.time()
-        r = subprocess.run([host, '--game', game, '--run', '--headless', '--windowed', '--frames', str(frames),
+        r = subprocess.run([host, '--game', game, '--run', '--headless', '--windowed', '--size', '800x600',
+                            '--frames', str(frames),
                             '--shot', shot] + (['--skip-intro'] if tutorial else []),
                            capture_output=True, text=True, timeout=900, env=env)
         took = time.time() - start

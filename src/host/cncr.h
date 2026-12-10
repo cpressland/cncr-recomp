@@ -50,6 +50,7 @@ void cncr_audio_capture(void);
 /* registry.c: what the installer and WWConfig would have written */
 void cncr_seed_registry(int windowed, int width, int height);
 void cncr_clear_init_flag(void);
+void cncr_display_override(int windowed, int width, int height);   /* --windowed, --size */
 void cncr_skip_intro(void);                 /* --skip-intro */            /* after the player's registry is loaded */
 
 /* d3d8.c */

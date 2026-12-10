@@ -308,3 +308,18 @@ time; before, headless runs played through the speakers.
 
 `tools/test/sound.py` measures a recording half a second at a time, and
 `tools/test/boot.py --sound` needs 5 seconds of sound in its run.
+
+## In a window
+
+Without `--headless` the game opens a window (win32hle's screen: Cocoa,
+Metal, the picture scaled sharply to 1280x960 for 800x600) and paces to the
+display: 58 to 60 frames a second at the menu and in the tutorial on an M1
+Pro, against 88 unpaced headless in the level, so there's headroom. The
+mouse is held in the picture while the game runs, as relative movement
+(Ctrl+Cmd lets it go).
+
+`--size 1280x960` renders at 1280x960 (the menu lays out larger; its fonts
+keep their pixel size, as the original's do). The game saves its display
+mode to its registry each run, and the player's registry (`User/`) loads
+over the seeded defaults, so `--size` and `--windowed` are applied after it
+(`cncr_display_override`): before, a saved 800x600 won over `--size`.

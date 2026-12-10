@@ -6,7 +6,7 @@
  * from Present), and --frames N ends the run after N of them, exit 0: the
  * Phase 3 check that the main loop keeps going. CNCR_AUTO plays scripted
  * input at given frames, for headless tests (jpog-recomp's JPOG_AUTO):
- * FRAME:esc|enter|space|up|down|left|right|tab, FRAME:move:DX:DY,
+ * FRAME:esc|enter|space|up|down|left|right|tab, FRAME:move:DX:DY, FRAME:at:X:Y,
  * FRAME:click, FRAME:shot:PATH, comma-separated.
  */
 #include <stdint.h>
@@ -46,7 +46,7 @@ static void auto_parse(void) {
         char *c2 = strchr(c1, ':');
         if (c2) *c2++ = 0;
         snprintf(s->op, sizeof s->op, "%s", c1);
-        if (!strcmp(s->op, "move") && c2) {
+        if ((!strcmp(s->op, "move") || !strcmp(s->op, "at")) && c2) {
             sscanf(c2, "%d:%d", &s->a, &s->b);
         } else if (!strcmp(s->op, "shot") && c2) {
             snprintf(s->path, sizeof s->path, "%s", c2);
@@ -74,6 +74,8 @@ static void auto_tick(int f) {
             else if (!strcmp(s->op, "b"))     { vk = 0x42u; sc = 0x30u; }
             if (f == s->frame) hle_input_key(1, vk, sc);
             else if (f == s->frame + 2) hle_input_key(0, vk, sc);
+        } else if (!strcmp(s->op, "at")) {      /* the pointer to (X, Y) on the screen */
+            if (f == s->frame) hle_input_mouse(0x0200u /* WM_MOUSEMOVE */, s->a, s->b);
         } else if (!strcmp(s->op, "move")) {
             if (f == s->frame) hle_input_motion(s->a, s->b);
         } else if (!strcmp(s->op, "click")) {

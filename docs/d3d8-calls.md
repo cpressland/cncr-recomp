@@ -61,12 +61,50 @@ dynamic vertex-buffer `Lock`/`Unlock`, then `SetStreamSource`,
 No vertex or pixel shaders were created: everything so far is fixed
 function. Nothing failed, and no method was missing.
 
+## In a level: the tutorial
+
+```
+CNCR_AUTO="1500:move:150:78,1600:click,3000:move:-20:-4,3100:click,20000:move:200:0" \
+    build-macos/cncr --game GAME --run --headless --windowed --skip-intro --frames 40000 --verbose
+```
+
+That clicks Single Player, then Tutorial, and turns the view once. The level
+is in by frame 4,500, so most of the 40,000 frames (7½ minutes, headless)
+are the tutorial's start: the base, Logan, the HUD. Nothing faulted, and no
+method was missing. 47 methods, still all fixed function:
+
+| Call | Count in 40,000 frames | Per frame in the level |
+|---|---|---|
+| `LightEnable` | 27,772,394 | ~780 |
+| `SetLight` | 25,433,818 | ~710 |
+| `SetTransform` | 14,145,606 | ~395 |
+| `DrawIndexedPrimitive` | 13,977,835 | ~390 |
+| `SetRenderState` | 7,153,399 | ~200 |
+| `SetMaterial` | 5,783,577 | ~160 |
+| `SetTexture` | 4,517,708 | ~125 |
+| `SetTextureStageState` | 1,847,452 | ~50 |
+| `SetIndices` | 1,485,643 | ~40 |
+| vertex/index buffer `Lock`, `Unlock` | 1,035,447 each | ~29 |
+| `SetStreamSource`, `SetVertexShader` | 988,153 each | ~28 |
+| `SetViewport` | 591,651 | ~16 |
+| surface `GetDesc` | 360,527 | |
+| `GetTransform` | 358,302 | |
+| `Clear` | 43,264 | |
+| `CheckDeviceFormat` | 10,790 | as textures load |
+| `CreateTexture`, `CreateImageSurface`, `CopyRects` | 948, 717, 708 | as textures load |
+| `CreateIndexBuffer`, `CreateVertexBuffer` | 52, 40 | |
+| `GetRenderTarget`, `GetDepthStencilSurface`, `SetRenderTarget` | 1, 1, 2 | |
+
+Every draw sets its lights again (W3D's light environment, per mesh), which
+is where most of the calls go. Unpaced, the level runs at about 88 frames a
+second headless on an M1 Pro, against thousands for the menu: Phase 9's
+performance work starts with the cost of a `SetLight` and a draw.
+
 ## Not covered yet
 
-The front end's menus, a level's world (terrain, models with several
-texture stages, the sky), the HUD, and the pause and options screens. Those
-need input to reach, which is Phase 5's (DirectInput 8), or a way to start a
-level straight away. EA's source for W3D (`Code/ww3d2`) shows what to
+The rest of the tutorial and the campaign's levels, vehicles, the pause and
+options screens, and anything a long session does: render-to-texture beyond
+the two `SetRenderTarget` calls seen so far. EA's source for W3D (`Code/ww3d2`) shows what to
 expect: everything drawn with `DrawIndexedPrimitive` (it never calls
 `DrawPrimitive`), several texture stages set up with
 `SetTextureStageState`, and `SetRenderTarget` for render-to-texture. It

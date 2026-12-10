@@ -70,8 +70,13 @@ HOOK_EXPORTS = {}
 SETJMP_IMPORTS = (b'_setjmp3', b'_setjmp', b'setjmp')
 
 # setjmp linked into a module (MSVC 6's static C runtime): module -> the
-# addresses of its _setjmp3 / _setjmp. Found in Phase 2 (docs/PLAN.md).
-SETJMP_FUNCTIONS = {}
+# addresses of its _setjmp3 / _setjmp, found by the routine's own bytes (it
+# stores ebp, ebx, edi, esi, esp and the return address, then the 'VC20'
+# cookie). Game.exe's is called from three places, Miles' from two.
+SETJMP_FUNCTIONS = {
+    'game': (0x007CBFE4,),
+    'mss32': (0x0142FCB8,),     # at its lifted base (0x01400000)
+}
 
 # Functions per .c file, and no file over this many bytes of C (a function
 # longer than it gets a file to itself): gcc holds a whole file in memory.

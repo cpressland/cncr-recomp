@@ -159,9 +159,48 @@ registry, which the host seeds instead), `LevelEditor/`, `RenegadeFDS/` (the
 dedicated server; perhaps later), `Modding Support/`, `Manuals/`, `HTML/`,
 `_CommonRedist/`, `RedistInstallers/`, `Internet/`.
 
-## The lift, first look
+## The lift
 
-`tools/gen/analyse.py` and `run_lift.py` on `BandTest.dll` alone: 694
-functions catalogued, 695 lifted, **no errors**, 6 C++ EH frames all with
-landing pads, 117,327 lines of C in 2 files. It compiles in 14 s
-(`cmake --build`, cncr_gen only). Game.exe is Phase 2.
+`tools/gen/analyse.py` over all six modules takes 2½ minutes (Game.exe
+alone is 146 s), then `run_lift.py` takes 1¾ minutes:
+
+| Module | Functions lifted | Errors | No terminator | EH frames with catches | setjmp sites |
+|---|---|---|---|---|---|
+| `game` | 31,526 | 0 | 187 | 26 (all with landing pads) | 3 |
+| `scripts` | 15,990 | 0 | 69 | 10 | 0 |
+| `bandtest` | 695 | 0 | 41 | 6 | 0 |
+| `mss32` | 1,966 | 0 | 42 | 7 | 2 |
+| `mssfast` | 558 | 0 | 23 | 2 | 0 |
+| `mp3dec` | 634 | 0 | 22 | 2 | 0 |
+
+That's 51,369 functions in 8,240,533 lines of C, across 187 files. It all
+compiles (`cncr_gen`, `-O2`) in 4 min 40 s on a 10-core Apple silicon Mac,
+with no function needing to be built unoptimised and no compiler process over
+1.6 GB.
+
+**Coverage.** The disassembler covers 87.9% of Game.exe's code and
+89.8–96.8% of the rest. Game.exe has RTTI for only 21 classes (W3D was built
+without it, so these are mostly the C++ runtime's own exception classes).
+Instead, the disassembler's data scan found 15,884 functions reached only
+through pointers: vtables, callbacks and the static constructor table.
+`data_code_ptrs.py` adds 72 more.
+
+**setjmp.** Game.exe and Miles each link MSVC 6's `_setjmp3` in, found by its
+bytes: Game.exe's at `0x007CBFE4` (3 callers), Miles' at `0x0142FCB8` at its
+lifted base (2). `run_lift.py`'s `SETJMP_FUNCTIONS` names them, and each call
+gets a landing pad.
+
+**VC6's `_EH_prolog`.** 44 of Game.exe's functions install their C++
+exception frame with `mov eax, handler; call _EH_prolog` (at `0x00791474`),
+which pcrecomp's `eh32.py` didn't recognise. One of those functions has a
+catch block (`sub_00789D3B`, the STL string's grow-and-copy), so it got no
+landing pad. pcrecomp now recognises the form on the branch
+[`eh32-vc6-eh-prolog`](https://github.com/cpressland/pcrecomp/tree/eh32-vc6-eh-prolog),
+to go upstream, and every catch has its pad.
+
+**Names.** `tools/gen/symbols.py` matches each function's string literals
+against EA's source. It names 511 of Game.exe's functions (143 on two or
+more strings), 665 of Scripts.dll's and 2 of BandTest.dll's. Methods defined
+inside a class body are named without their class. The names are a work
+file (`work/analysis/<module>/symbols.json`), for traces and debugging only.
+

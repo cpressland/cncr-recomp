@@ -196,7 +196,7 @@ which pcrecomp's `eh32.py` didn't recognise. One of those functions has a
 catch block (`sub_00789D3B`, the STL string's grow-and-copy), so it got no
 landing pad. pcrecomp now recognises the form on the branch
 [`eh32-vc6-eh-prolog`](https://github.com/cpressland/pcrecomp/tree/eh32-vc6-eh-prolog),
-to go upstream, and every catch has its pad.
+proposed upstream as [sp00nznet/pcrecomp#268](https://github.com/sp00nznet/pcrecomp/pull/268), and every catch has its pad.
 
 **Names.** `tools/gen/symbols.py` matches each function's string literals
 against EA's source. It names 511 of Game.exe's functions (143 on two or

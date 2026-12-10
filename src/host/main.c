@@ -75,6 +75,7 @@ static void usage(void) {
            "  --shot FILE   ...and save the last of them as a BMP\n"
            "  --windowed    in a window (the game's RenderDeviceWindowed), not full screen\n"
            "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's)\n"
+           "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
            "  --headless    no window and no sound device (for tests)\n"
            "  --verbose     each module and stub as it is bound, the Direct3D 8 calls at exit\n"
            "  --trace       every import call, as it is made\n"
@@ -83,13 +84,14 @@ static void usage(void) {
 
 __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     const char *game = "game";
-    int run = 0, frames = 0, windowed = 0, width = 800, height = 600;
+    int run = 0, frames = 0, windowed = 0, width = 800, height = 600, skip_intro = 0;
     setvbuf(stderr, NULL, _IONBF, 0);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--game") && i + 1 < argc) game = argv[++i];
         else if (!strcmp(argv[i], "--run")) run = 1;
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--windowed")) windowed = 1;
+        else if (!strcmp(argv[i], "--skip-intro")) skip_intro = 1;
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) {
             static char path[PATH_MAX * 2];  /* absolute: the host goes to the game folder */
             const char *s = argv[++i];
@@ -137,6 +139,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     cncr_seed_registry(windowed, width, height);
     setup_user_dir(full);                    /* the player's registry, over the seed */
     cncr_clear_init_flag();
+    if (skip_intro) cncr_skip_intro();
     int bad = cncr_attach_dlls();
     if (bad) { fprintf(stderr, "%d modules would not attach\n", bad); return 1; }
     if (hle_screen_open(CNCR_TITLE, !windowed, cncr_headless) != 0) return 1;

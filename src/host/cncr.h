@@ -46,7 +46,8 @@ extern const char *cncr_shot;
 
 /* registry.c: what the installer and WWConfig would have written */
 void cncr_seed_registry(int windowed, int width, int height);
-void cncr_clear_init_flag(void);            /* after the player's registry is loaded */
+void cncr_clear_init_flag(void);
+void cncr_skip_intro(void);                 /* --skip-intro */            /* after the player's registry is loaded */
 
 /* d3d8.c */
 void cncr_d3d8_summary(void);                   /* the Direct3D 8 calls made, at exit */

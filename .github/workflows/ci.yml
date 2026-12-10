@@ -1,0 +1,32 @@
+# What can be checked with no game files: the tools compile, the module table
+# is sound, and the lift driver loads against app/pcrecomp.lock's pcrecomp.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Python and packages
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -r requirements.txt
+      - name: pcrecomp at the locked commit
+        run: |
+          repo=$(sed -n 's/^repository=//p' app/pcrecomp.lock)
+          ref=$(sed -n 's/^ref=//p' app/pcrecomp.lock)
+          git init -q work/pcrecomp
+          git -C work/pcrecomp fetch -q --depth 1 "https://github.com/$repo" "$ref"
+          git -C work/pcrecomp checkout -q FETCH_HEAD
+      - name: The tools compile
+        run: .venv/bin/python -I -m py_compile run_lift.py tools/gen/*.py
+      - name: The module table
+        run: .venv/bin/python -I tools/gen/modules.py
+      - name: The lift driver loads
+        run: .venv/bin/python run_lift.py --help

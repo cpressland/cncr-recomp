@@ -1,0 +1,5 @@
+# The pcrecomp this project builds with: sp00nznet/pcrecomp at the commit
+# below. What it lacks goes upstream as a pull request, and this moves to the
+# commit that merges it (or, until then, to the branch it is on).
+repository=sp00nznet/pcrecomp
+ref=a23ba8b9f765946714590b475222050608df9bfa

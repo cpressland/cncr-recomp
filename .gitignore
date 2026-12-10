@@ -1,0 +1,18 @@
+# Game files: never checked in
+*.iso
+*.ISO
+*.exe
+*.EXE
+*.dll
+*.DLL
+*.mix
+*.dat
+*.m3d
+*.asi
+/game/
+# Generated from the game: never checked in
+/work/
+/build*/
+.venv/
+__pycache__/
+.DS_Store

@@ -265,3 +265,14 @@ whole. Two things stood in the way:
   `ExtTextOutW` into a 24-bit DIB section and reads the pixels back, and
   win32hle's GDI couldn't draw into a 24-bit bitmap. pcrecomp branch
   `win32hle-gdi-24bpp`.
+
+## Into a level
+
+The front end and the tutorial needed nothing new from the host: with
+scripted mouse input (`CNCR_AUTO`) a click on Single Player, then Tutorial,
+loads `M00_Tutorial.mix` and runs the level with its HUD, and the mouse
+turns the view. The game's pointer is its own, drawn by the game and moved
+by DirectInput 8's relative counts (at twice their size), not the system's.
+40,000 frames, 7½ minutes headless, ran with no fault.
+`tools/test/boot.py --tutorial` checks it. [d3d8-calls.md](d3d8-calls.md)
+has what the level asks of Direct3D 8.

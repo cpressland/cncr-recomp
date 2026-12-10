@@ -276,3 +276,15 @@ by DirectInput 8's relative counts (at twice their size), not the system's.
 40,000 frames, 7½ minutes headless, ran with no fault.
 `tools/test/boot.py --tutorial` checks it. [d3d8-calls.md](d3d8-calls.md)
 has what the level asks of Direct3D 8.
+
+## Playing: the keyboard and the mouse
+
+Walking, aiming and firing need nothing new of the host: the game reads the
+keyboard and the mouse through DirectInput 8, which win32hle's `dinput.c`
+answers from the same input state the window messages make. In the
+tutorial, holding W walks the player up to the wall below Logan, `1` draws
+the Automatic Pistol (the weapon bar opens along the top), and the left
+button fires it: a casing ejects and the clip goes from 12 to 11. The
+bindings are the game's own (`default_input.cfg` in `always.dat`):
+`FireWeaponPrimary_Primary=Left_Mouse_Button`, `MoveForward_Primary=W_Key`
+and the rest. `CNCR_AUTO` gained held keys and buttons for this.

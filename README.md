@@ -121,10 +121,14 @@ python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial
 
 `--skip-intro` sets the game's own options to skip the intro movies and
 let Escape end one. `CNCR_AUTO` plays scripted input in a headless run, for
-tests: `CNCR_AUTO="300:esc,600:click,900:shot:menu.bmp"` (also `enter`,
-`space`, the arrows, `tab`, `move:DX:DY`, `at:X:Y`). The game draws its own
-pointer, moved by DirectInput's relative counts at twice their size, so
-`move` is what aims it.
+tests: `CNCR_AUTO="300:esc,600:click,900:shot:menu.bmp"`. A step is a key
+pressed for two frames (a letter, a digit, `esc`, `enter`, `space`, `tab`,
+`shift`, `ctrl`, the arrows), `hold:KEY` and `release:KEY`, `move:DX:DY`,
+`at:X:Y`, `click`, `rclick`, `ldown`/`lup`/`rdown`/`rup`, or `shot:PATH`.
+The game draws its own pointer, moved by DirectInput's relative counts at
+twice their size, so `move` is what aims it. In the tutorial,
+`6000:hold:w,7000:release:w` walks forward and `6100:1,6400:ldown,6700:lup`
+draws the pistol and fires it (the tutorial starts with it put away).
 `--size WxH` picks the display mode (800x600 by default, WWConfig's),
 `--verbose` lists each module and stub and the Direct3D 8 calls made, and
 `--trace` every import call. What the game writes (its settings, saves and

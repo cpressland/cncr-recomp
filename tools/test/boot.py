@@ -4,10 +4,12 @@ Runs the host headless for N frames (default 3000) and passes if it exits 0
 having shown them all, and the last frame (saved with --shot) isn't blank.
 --tutorial skips the intros, clicks Single Player, then Tutorial, with
 scripted input (CNCR_AUTO), and checks the last frame in the level (default
-6000 frames: the level is in by about 4500). Needs the game folder and a
-built host, so it runs here, not in CI.
+6000 frames: the level is in by about 4500). --sound records what the run
+played (CNCR_WAV) and also needs 5 s of it louder than -50 dBFS
+(tools/test/sound.py). Needs the game folder and a built host, so it runs
+here, not in CI.
 
-    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial]
+    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial] [--sound]
 """
 import os
 import struct
@@ -40,13 +42,17 @@ def bmp_lit(path):
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    tutorial = '--tutorial' in argv
-    argv = [a for a in argv if a != '--tutorial']
+    tutorial, sound = '--tutorial' in argv, '--sound' in argv
+    argv = [a for a in argv if a not in ('--tutorial', '--sound')]
     host, game = os.path.abspath(argv[0]), argv[1]
     frames = int(argv[2]) if len(argv) > 2 else 6000 if tutorial else 3000
-    env = dict(os.environ, CNCR_AUTO=TUTORIAL) if tutorial else None
+    env = dict(os.environ)
+    if tutorial:
+        env['CNCR_AUTO'] = TUTORIAL
     with tempfile.TemporaryDirectory() as t:
-        shot = os.path.join(t, 'last.bmp')
+        shot, wav = os.path.join(t, 'last.bmp'), os.path.join(t, 'sound.wav')
+        if sound:
+            env['CNCR_WAV'] = wav
         start = time.time()
         r = subprocess.run([host, '--game', game, '--run', '--headless', '--windowed', '--frames', str(frames),
                             '--shot', shot] + (['--skip-intro'] if tutorial else []),
@@ -58,9 +64,17 @@ def main(argv):
             print(log[-3000:])
             raise SystemExit(f'FAIL: exit {r.returncode}, {"all" if done else "not all"} {frames} frames shown')
         lit, total = bmp_lit(shot)
+        heard = ''
+        if sound:
+            s = subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(__file__), 'sound.py'), wav,
+                                '--min-seconds', '5'], capture_output=True, text=True)
+            if s.returncode:
+                print(s.stdout[-2000:])
+                raise SystemExit(f'FAIL: {s.stderr.strip() or "too little sound"}')
+            heard = ', ' + s.stdout.strip().splitlines()[-1]
     if lit < total // 100:
         raise SystemExit(f'FAIL: the last frame is blank ({lit} of {total} pixels lit)')
-    print(f'ok: {frames} frames in {took:.1f} s, the last {100 * lit // total}% lit')
+    print(f'ok: {frames} frames in {took:.1f} s, the last {100 * lit // total}% lit{heard}')
 
 
 if __name__ == '__main__':

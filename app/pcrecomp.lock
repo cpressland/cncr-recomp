@@ -12,5 +12,6 @@
 #   win32hle-system-d3d8 win32hle: d3d8, d3d9 and dinput8 as system modules (not yet proposed)
 #   win32hle-setthreadname win32hle: RaiseException(SetThreadName) returns (not yet proposed)
 #   win32hle-gdi-24bpp   win32hle gdi: 24-bit DCs draw and take text (not yet proposed)
+#   win32hle-audio-tap   win32hle dsound: hle_audio_tap, the mix as it goes out (not yet proposed)
 repository=cpressland/pcrecomp
-ref=5796c16200dbd6edae704681d28b66654090124e
+ref=f8dbcb0a1927bebc0d0e4406ee1ecce2a66c24b4

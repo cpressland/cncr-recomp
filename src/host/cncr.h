@@ -44,6 +44,9 @@ void cncr_game_on_present(void);                /* each Present: the frame count
 extern int cncr_frames;
 extern const char *cncr_shot;
 
+/* audio.c: CNCR_WAV, the game's sound written to a file */
+void cncr_audio_capture(void);
+
 /* registry.c: what the installer and WWConfig would have written */
 void cncr_seed_registry(int windowed, int width, int height);
 void cncr_clear_init_flag(void);

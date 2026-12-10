@@ -288,3 +288,23 @@ button fires it: a casing ejects and the clip goes from 12 to 11. The
 bindings are the game's own (`default_input.cfg` in `always.dat`):
 `FireWeaponPrimary_Primary=Left_Mouse_Button`, `MoveForward_Primary=W_Key`
 and the rest. `CNCR_AUTO` gained held keys and buttons for this.
+
+## Sound
+
+Miles, lifted, mixes the game's sound and hands it to win32hle's
+DirectSound. To hear a headless run, pcrecomp branch `win32hle-audio-tap`
+gives a host every block the mixer sends out (`hle_audio_tap`), and
+`src/host/audio.c` writes them to a WAV when `CNCR_WAV` names one.
+`--headless` now uses SDL's dummy audio driver, which still mixes in real
+time; before, headless runs played through the speakers.
+
+- **The intro movies** (Bink, through ffmpeg) have sound all the way through.
+- **The menu music** is `menu.mp3`, decoded by the lifted `Mp3dec.asi` and
+  mixed by Miles. The recording, cross-correlated with ffmpeg's decoding of
+  the same file, peaks at 0.96 to 1.00 at normal speed (0.29 to 0.43 at 0.9x
+  and 1.1x). So the samples and the rate are both right.
+- **The tutorial** (Logan, ambience, the pistol) has sound throughout, and
+  the level's load is the one silent second.
+
+`tools/test/sound.py` measures a recording half a second at a time, and
+`tools/test/boot.py --sound` needs 5 seconds of sound in its run.

@@ -76,7 +76,8 @@ static void usage(void) {
            "  --windowed    in a window (the game's RenderDeviceWindowed), not full screen\n"
            "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's)\n"
            "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
-           "  --headless    no window and no sound device (for tests)\n"
+           "  --headless    no window, and sound to no device (for tests)\n"
+           "CNCR_WAV=FILE  everything the game plays, written to FILE as a WAV\n"
            "  --verbose     each module and stub as it is bound, the Direct3D 8 calls at exit\n"
            "  --trace       every import call, as it is made\n"
            "Without --run: map and bind the modules, and say what is missing.\n");
@@ -123,6 +124,10 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
         int sigs[] = { SIGSEGV, SIGBUS, SIGFPE, SIGILL };
         for (int i = 0; i < 4; i++) sigaction(sigs[i], &sa, NULL);
     }
+    /* Headless is silent too: SDL's dummy driver, which still mixes in real
+     * time (CNCR_WAV can record it), rather than the speakers. */
+    if (cncr_headless) setenv("SDL_AUDIODRIVER", "dummy", 1);
+    cncr_audio_capture();
     win32hle_register(cncr_shims);           /* first: the game's own answers win */
     win32hle_register(cncr_d3d8_shims);
     win32hle_register(win32hle_eh32);

@@ -9,7 +9,7 @@ For each module of tools/gen/modules.py (all, or those named), in parallel:
     WORK/<module>/pe_analysis.json   pcrecomp pe/pe_analyze.py
     WORK/<module>/rtti.json, rtti_seeds.json    pcrecomp cpp/rtti.py
     WORK/<module>/functions.json     pcrecomp disasm/disasm32.py
-    WORK/<module>/run_seeds.json     tools/gen/data_code_ptrs.py
+    WORK/<module>/run_seeds.json     tools/gen/data_code_ptrs.py, then imm_code_ptrs.py
     WORK/<module>/*.log              what each said
 
 PCRECOMP names the toolkit (default: work/pcrecomp, then ../pcrecomp beside
@@ -64,6 +64,8 @@ def analyse(game, work, module):
                     '--seed-functions', os.path.join(out, 'rtti_seeds.json')]),
         ('data', [py, '-I', os.path.join(HERE, 'data_code_ptrs.py'), img, os.path.join(out, 'functions.json'),
                   os.path.join(out, 'run_seeds.json')]),
+        ('imm', [py, '-I', os.path.join(HERE, 'imm_code_ptrs.py'), img, os.path.join(out, 'functions.json'),
+                 os.path.join(out, 'run_seeds.json')]),
     )
     start = time.time()
     for step, cmd in steps:

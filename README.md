@@ -18,8 +18,9 @@ tutorial level on Direct3D 8 on Metal: the base, its people, the sky and the
 HUD, with the view turned by the mouse. The keyboard and mouse play it
 (walk, aim, fire), the sound is right (the menu's music, recorded from the
 game, matches ffmpeg's own decoding of the same MP3), and it runs in a
-window on the desktop at the display's rate, at 800x600 or larger. Not yet
-tried: full screen, a whole level, and Linux.
+window on the desktop at the display's rate, at 800x600 or larger. Quit on the
+main menu (and Yes) ends it, exit 0. Not yet tried: full screen, a whole
+level, and Linux.
 
 ## Getting the game
 
@@ -119,6 +120,7 @@ build-macos/cncr --game GAME --run --windowed
 build-macos/cncr --game GAME --run --headless --windowed --frames 3000 --shot last.bmp
 python3 -I tools/test/boot.py build-macos/cncr GAME
 python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial --sound
+python3 -I tools/test/boot.py build-macos/cncr GAME --quit
 CNCR_WAV=sound.wav build-macos/cncr --game GAME --run --headless --frames 9000
 python3 -I tools/test/sound.py sound.wav
 ```

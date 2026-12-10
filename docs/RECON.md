@@ -323,3 +323,10 @@ keep their pixel size, as the original's do). The game saves its display
 mode to its registry each run, and the player's registry (`User/`) loads
 over the seeded defaults, so `--size` and `--windowed` are applied after it
 (`cncr_display_override`): before, a saved 800x600 won over `--size`.
+
+## Quitting
+
+Quit on the main menu asks "Are you sure you want to Quit to Desktop?"; Yes
+ends the game through its own shutdown, every static destructor run, to
+`ExitProcess(0)`: exit 0, 4 s from start to end headless, with no fault.
+Nothing needed changing. `tools/test/boot.py --quit` checks it.

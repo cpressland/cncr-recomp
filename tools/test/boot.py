@@ -6,10 +6,11 @@ having shown them all, and the last frame (saved with --shot) isn't blank.
 scripted input (CNCR_AUTO), and checks the last frame in the level (default
 6000 frames: the level is in by about 4500). --sound records what the run
 played (CNCR_WAV) and also needs 5 s of it louder than -50 dBFS
-(tools/test/sound.py). Needs the game folder and a built host, so it runs
-here, not in CI.
+(tools/test/sound.py). --quit clicks Quit, then Yes, and passes if the game
+ends itself, exit 0, before FRAMES (default 6000) would stop it. Needs the
+game folder and a built host, so it runs here, not in CI.
 
-    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial] [--sound]
+    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial] [--sound] [--quit]
 """
 import os
 import struct
@@ -23,6 +24,7 @@ import time
 # starting at the top left: the
 # game draws its own, moved by DirectInput's relative counts, at twice them.
 TUTORIAL = '1500:move:150:78,1600:click,3000:move:-20:-4,3100:click'
+QUIT = '1500:move:175:237,1600:click,2400:move:-17:-75,2500:click'      # Quit, then the dialog's Yes
 
 
 def bmp_lit(path):
@@ -44,13 +46,13 @@ def bmp_lit(path):
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    tutorial, sound = '--tutorial' in argv, '--sound' in argv
-    argv = [a for a in argv if a not in ('--tutorial', '--sound')]
+    tutorial, sound, quit_ = '--tutorial' in argv, '--sound' in argv, '--quit' in argv
+    argv = [a for a in argv if a not in ('--tutorial', '--sound', '--quit')]
     host, game = os.path.abspath(argv[0]), argv[1]
-    frames = int(argv[2]) if len(argv) > 2 else 6000 if tutorial else 3000
+    frames = int(argv[2]) if len(argv) > 2 else 6000 if tutorial or quit_ else 3000
     env = dict(os.environ)
-    if tutorial:
-        env['CNCR_AUTO'] = TUTORIAL
+    if tutorial or quit_:
+        env['CNCR_AUTO'] = QUIT if quit_ else TUTORIAL
     with tempfile.TemporaryDirectory() as t:
         shot, wav = os.path.join(t, 'last.bmp'), os.path.join(t, 'sound.wav')
         if sound:
@@ -58,11 +60,17 @@ def main(argv):
         start = time.time()
         r = subprocess.run([host, '--game', game, '--run', '--headless', '--windowed', '--size', '800x600',
                             '--frames', str(frames),
-                            '--shot', shot] + (['--skip-intro'] if tutorial else []),
+                            '--shot', shot] + (['--skip-intro'] if tutorial or quit_ else []),
                            capture_output=True, text=True, timeout=900, env=env)
         took = time.time() - start
         log = r.stdout + r.stderr
         done = f'[game] {frames} frames; exiting 0' in log
+        if quit_:
+            if r.returncode == 0 and not done and 'ExitProcess(0)' in log:
+                print(f'ok: quit from the menu, exit 0, in {took:.1f} s')
+                return
+            print(log[-3000:])
+            raise SystemExit(f'FAIL: exit {r.returncode}, {"ran out its frames" if done else "did not end by ExitProcess(0)"}')
         if r.returncode != 0 or not done:
             print(log[-3000:])
             raise SystemExit(f'FAIL: exit {r.returncode}, {"all" if done else "not all"} {frames} frames shown')

@@ -15,9 +15,10 @@ modules (`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and Miles with its
 two software providers) lift to C with no errors, and the host runs them.
 The game plays its intro movies, draws its menus, and loads and runs the
 tutorial level on Direct3D 8 on Metal: the base, its people, the sky and the
-HUD, with the view turned by the mouse. Not yet tried: playing through a
-level, the keyboard, sound beyond the mixer starting, a visible window, and
-Linux.
+HUD, with the view turned by the mouse. The keyboard and mouse play it
+(walk, aim, fire), and the sound is right: the menu's music, recorded from
+the game, matches ffmpeg's own decoding of the same MP3. Not yet tried: a
+visible window, a whole level, and Linux.
 
 ## Getting the game
 
@@ -116,7 +117,9 @@ sdl2 sdl2_ttf ffmpeg`). After the build:
 build-macos/cncr --game GAME --run --windowed
 build-macos/cncr --game GAME --run --headless --windowed --frames 3000 --shot last.bmp
 python3 -I tools/test/boot.py build-macos/cncr GAME
-python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial
+python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial --sound
+CNCR_WAV=sound.wav build-macos/cncr --game GAME --run --headless --frames 9000
+python3 -I tools/test/sound.py sound.wav
 ```
 
 `--skip-intro` sets the game's own options to skip the intro movies and
@@ -129,6 +132,8 @@ The game draws its own pointer, moved by DirectInput's relative counts at
 twice their size, so `move` is what aims it. In the tutorial,
 `6000:hold:w,7000:release:w` walks forward and `6100:1,6400:ldown,6700:lup`
 draws the pistol and fires it (the tutorial starts with it put away).
+`CNCR_WAV=FILE` writes everything the game plays to a WAV, and `--headless`
+runs are silent (SDL's dummy audio driver, which still mixes in real time).
 `--size WxH` picks the display mode (800x600 by default, WWConfig's),
 `--verbose` lists each module and stub and the Direct3D 8 calls made, and
 `--trace` every import call. What the game writes (its settings, saves and

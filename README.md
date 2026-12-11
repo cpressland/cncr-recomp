@@ -182,7 +182,10 @@ fits in a 20 GB VM, and 2 GB ran out even at `-O1` with one. On a machine
 with a GPU (`/dev/dri`) the script hands it to the container. On a Steam
 Deck, where SteamOS has Podman but no compiler, the same two commands work
 over SSH: `JOBS=4` fits its 14 GB, and the first build takes about 45
-minutes. A software
+minutes. `WINDOW=1` runs it on the machine's own screen with sound (a Deck in
+Desktop Mode: `DISPLAY=:0 XAUTHORITY=/run/user/1000/xauth_* WINDOW=1
+tools/linux/build.sh GAME 2400`), full screen at `SIZE` (1280x800 by
+default, a Deck's panel). A software
 Vulkan device draws only when `CNCR_VULKAN_ANY` says it may (the script
 sets it), so a machine with a GPU never falls back to one by accident.
 

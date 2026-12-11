@@ -340,3 +340,27 @@ game keeps running: [#23](https://github.com/cpressland/cncr-recomp/issues/23)
 has what's known. `--fps N` holds a headless run to N frames a second, as a
 window is held to the display; it made no difference to #23, but keeps a
 headless run's timing like a real one's.
+
+## Linux
+
+The same lift builds and runs on Linux, arm64, in a Podman VM (8 CPUs,
+20 GB) with no GPU: `tools/linux/Containerfile` (Debian trixie) and
+`tools/linux/build.sh`. Direct3D 8 draws through `d3d_vulkan.c` on Mesa's
+llvmpipe (Vulkan 1.4).
+
+- The main menu, 1,500 frames headless: about 205 a second, and the same
+  frame as on the Mac.
+- The tutorial with scripted input: the level, the HUD, the pistol drawn and
+  fired, at about 60 frames a second in software. The same frame as on the
+  Mac again.
+
+Two things were in the way. **shaderc**: the Vulkan backend opened
+`libshaderc_shared.so.1`, shaderc's own name and the Flatpak runtime's,
+and Debian and Ubuntu package it as `libshaderc.so.1`. It now tries both.
+**A software device**: lavapipe is used only when `CNCR_VULKAN_ANY` is set,
+which `build.sh` does. Without either, the game says DirectX 8 is required,
+as it does with no Direct3D. And the compile wants memory: 2 GB ran out even
+at `-O1` with one job, since debug information is most of it; a Release
+build at `-O2` with 8 jobs fits in 20 GB.
+
+Not tried yet: x86-64 Linux (the Steam Deck), a real GPU, a window.

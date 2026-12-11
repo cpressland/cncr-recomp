@@ -1,0 +1,12 @@
+# A Linux to build and run the host in, with no GPU: Debian, the packages the
+# build needs, and Mesa's software Vulkan (lavapipe) to draw with.
+#
+#   podman build -t cncr-linux -f tools/linux/Containerfile tools/linux
+#   tools/linux/build.sh GAME           # the host, in build-linux/, then a headless run
+FROM docker.io/library/debian:trixie
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential cmake ninja-build pkg-config python3 \
+        libsdl2-dev libsdl2-ttf-dev \
+        libavformat-dev libavcodec-dev libavutil-dev libswresample-dev \
+        libvulkan-dev libvulkan1 libshaderc1 mesa-vulkan-drivers \
+    && rm -rf /var/lib/apt/lists/*

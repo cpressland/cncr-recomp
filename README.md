@@ -136,7 +136,8 @@ pressed for two frames (a letter, a digit, `esc`, `enter`, `space`, `tab`,
 `shift`, `ctrl`, the arrows), `hold:KEY` and `release:KEY`, `move:DX:DY`,
 `at:X:Y`, `click`, `rclick`, `ldown`/`lup`/`rdown`/`rup`, `shot:PATH`, or,
 for finding the game's state by what changes, `snap:PATH` (Game.exe's
-`.data`) and `dump:ADDR:LEN:PATH` (guest memory, hex).
+`.data`), `dump:ADDR:LEN:PATH` (guest memory, hex) and `poke:ADDR:VALUE` (a
+dword set, for experiments).
 The game draws its own pointer, moved by DirectInput's relative counts at
 twice their size, so `move` is what aims it. In the tutorial,
 `6000:hold:w,7000:release:w` walks forward and `6100:1,6400:ldown,6700:lup`

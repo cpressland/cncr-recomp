@@ -27,6 +27,10 @@
  *   click | rclick      a mouse button pressed for two frames
  *   ldown | lup | rdown | rup   a mouse button held or let go
  *   shot:PATH           the frame, as a BMP
+ *   dump:ADDR:LEN:PATH  LEN bytes of guest memory at ADDR (both hex)
+ *   poke:ADDR:VALUE     a dword of guest memory set (both hex), for experiments
+ *   snap:PATH           Game.exe's .data (0x007F4000, 0xAE000 bytes), for
+ *                       finding the game's state by what changes
  * From jpog-recomp's JPOG_AUTO. */
 typedef struct {
     int frame;
@@ -71,6 +75,16 @@ static void auto_parse(void) {
         if (c2) *c2++ = 0;
         snprintf(s->op, sizeof s->op, "%s", c1);
         if ((!strcmp(s->op, "move") || !strcmp(s->op, "at")) && c2) sscanf(c2, "%d:%d", &s->a, &s->b);
+        else if (!strcmp(s->op, "poke") && c2) {                        /* poke:ADDR:VALUE (hex) */
+            unsigned addr = 0, value = 0;
+            if (sscanf(c2, "%x:%x", &addr, &value) == 2) s->a = (int)addr, s->b = (int)value;
+        }
+        else if (!strcmp(s->op, "dump") && c2) {                        /* dump:ADDR:LEN:PATH */
+            unsigned addr = 0, len = 0;
+            int used = 0;
+            if (sscanf(c2, "%x:%x:%n", &addr, &len, &used) == 2) s->a = (int)addr, s->b = (int)len,
+                snprintf(s->path, sizeof s->path, "%s", c2 + used);
+        }
         else if (c2) snprintf(s->path, sizeof s->path, "%s", c2);      /* shot's path, hold's and release's key */
         g_nauto++;
     }
@@ -104,6 +118,18 @@ static void auto_tick(int f) {
         } else if (now && (!strcmp(s->op, "ldown") || !strcmp(s->op, "lup") ||
                            !strcmp(s->op, "rdown") || !strcmp(s->op, "rup"))) {
             mouse_button(s->op[0] == 'l' ? (s->op[1] == 'd' ? 0x0201u : 0x0202u) : (s->op[1] == 'd' ? 0x0204u : 0x0205u));
+        } else if (now && !strcmp(s->op, "snap")) {         /* Game.exe's data, as it is now */
+            FILE *o = fopen(s->path, "wb");
+            if (o) fwrite(hle_ptr(0x007F4000u), 1, 0x000AE000u, o), fclose(o);
+            fprintf(stderr, "[game] snap frame %d -> %s\n", f, s->path);
+        } else if (now && !strcmp(s->op, "poke")) {         /* a dword of guest memory set, for experiments */
+            fprintf(stderr, "[game] poke frame %d: 0x%08X = 0x%08X (was 0x%08X)\n", f, (uint32_t)s->a, (uint32_t)s->b,
+                    MEM32((uint32_t)s->a));
+            MEM32((uint32_t)s->a) = (uint32_t)s->b;
+        } else if (now && !strcmp(s->op, "dump")) {         /* guest memory, LEN bytes at ADDR (hex) */
+            FILE *o = fopen(s->path, "wb");
+            if (o) fwrite(hle_ptr((uint32_t)s->a), 1, (size_t)(uint32_t)s->b, o), fclose(o);
+            fprintf(stderr, "[game] dump frame %d: 0x%08X, 0x%X bytes -> %s\n", f, (uint32_t)s->a, (uint32_t)s->b, s->path);
         } else if (now && !strcmp(s->op, "shot")) {
             cncr_d3d8_shot(s->path);
             fprintf(stderr, "[game] shot frame %d -> %s\n", f, s->path);

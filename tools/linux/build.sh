@@ -8,7 +8,8 @@
 #
 # CNCR_AUTO, if set, goes through to the run (scripted input, src/host/game.c).
 # WINDOW=1 runs it on this machine's screen, with sound, rather than headless
-# (DISPLAY and XAUTHORITY of the desktop session; SIZE, default 1280x800).
+# (DISPLAY and XAUTHORITY of the desktop session; SIZE, default 1280x800;
+# EXTRA, more of the host's options, such as --skip-intro).
 #
 # JOBS (default 1), GEN_OPT (default -O1) and a Release build (no -g: debug
 # information for a lifted file is most of what compiling it takes) keep the
@@ -39,7 +40,7 @@ if [ "${WINDOW:-0}" = 1 ]; then
     set -- "$@" -v /tmp/.X11-unix:/tmp/.X11-unix -e DISPLAY="$DISPLAY" -e SDL_VIDEODRIVER=x11
     [ -n "${XAUTHORITY:-}" ] && set -- "$@" -v "$XAUTHORITY:/run/xauth:ro" -e XAUTHORITY=/run/xauth
     [ -S "$rt/pulse/native" ] && set -- "$@" -v "$rt/pulse/native:/run/pulse:rw" -e PULSE_SERVER=unix:/run/pulse
-    run="--size ${SIZE:-1280x800}"
+    run="--size ${SIZE:-1280x800} ${EXTRA:-}"
 fi
 podman run --rm "$@" -e CNCR_AUTO="${CNCR_AUTO:-}" -w /src cncr-linux sh -c "
     cmake -S . -B build-linux -G Ninja -DGEN_DIR=/src/work/gen -DPCRECOMP=/src/work/pcrecomp \

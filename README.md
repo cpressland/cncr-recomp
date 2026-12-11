@@ -18,7 +18,9 @@ tutorial level on Direct3D 8 on Metal: the base, its people, the sky and the
 HUD, with the view turned by the mouse. The keyboard and mouse play it
 (walk, aim, fire), the sound is right (the menu's music, recorded from the
 game, matches ffmpeg's own decoding of the same MP3), and it runs in a
-window on the desktop at the display's rate, at 800x600 or larger. Quit on the
+window on the desktop at the display's rate, at 800x600 or larger. It
+builds and runs on Linux (arm64, in a container, drawing with Mesa's
+software Vulkan) as on the Mac. Quit on the
 main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
 menu, which then ignores input ([#23](https://github.com/cpressland/cncr-recomp/issues/23)). Not yet tried: full screen, a whole
 level, and Linux.
@@ -163,6 +165,22 @@ The lift doesn't use them.
 | `BandTest.dll` | `0x01300000` (moved from `0x10000000`) | Multiplayer bandwidth test |
 | `Mss32.dll` | `0x01400000` (moved from `0x21100000`) | Miles Sound System 6.1c |
 | `Mssfast.m3d`, `Mp3dec.asi` | `0x01500000`, `0x01600000` | Miles' software 3D and MP3 decoder, loaded by Miles |
+
+## Linux
+
+`tools/linux/Containerfile` is a Debian with what the build needs and Mesa's
+software Vulkan (lavapipe), and `tools/linux/build.sh` builds the host there
+from the lift in `work/gen` and runs it headless:
+
+```
+podman build -t cncr-linux -f tools/linux/Containerfile tools/linux
+JOBS=8 GEN_OPT=-O2 tools/linux/build.sh GAME 3000
+```
+
+The compile wants memory: a Release build (no `-g`) at `-O2` with 8 jobs
+fits in a 20 GB VM, and 2 GB ran out even at `-O1` with one. A software
+Vulkan device draws only when `CNCR_VULKAN_ANY` says it may (the script
+sets it), so a machine with a GPU never falls back to one by accident.
 
 ## Layout
 

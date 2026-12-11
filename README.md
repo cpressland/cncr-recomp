@@ -134,7 +134,9 @@ let Escape end one. `CNCR_AUTO` plays scripted input in a headless run, for
 tests: `CNCR_AUTO="300:esc,600:click,900:shot:menu.bmp"`. A step is a key
 pressed for two frames (a letter, a digit, `esc`, `enter`, `space`, `tab`,
 `shift`, `ctrl`, the arrows), `hold:KEY` and `release:KEY`, `move:DX:DY`,
-`at:X:Y`, `click`, `rclick`, `ldown`/`lup`/`rdown`/`rup`, or `shot:PATH`.
+`at:X:Y`, `click`, `rclick`, `ldown`/`lup`/`rdown`/`rup`, `shot:PATH`, or,
+for finding the game's state by what changes, `snap:PATH` (Game.exe's
+`.data`) and `dump:ADDR:LEN:PATH` (guest memory, hex).
 The game draws its own pointer, moved by DirectInput's relative counts at
 twice their size, so `move` is what aims it. In the tutorial,
 `6000:hold:w,7000:release:w` walks forward and `6100:1,6400:ldown,6700:lup`

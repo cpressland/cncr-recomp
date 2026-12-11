@@ -77,6 +77,7 @@ static void usage(void) {
            "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's; then what it saved)\n"
            "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
            "  --headless    no window, and sound to no device (for tests)\n"
+           "  --fps N       at most N frames a second (a headless run is otherwise unpaced)\n"
            "CNCR_WAV=FILE  everything the game plays, written to FILE as a WAV\n"
            "  --verbose     each module and stub as it is bound, the Direct3D 8 calls at exit\n"
            "  --trace       every import call, as it is made\n"
@@ -93,6 +94,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--windowed")) windowed = 1;
         else if (!strcmp(argv[i], "--skip-intro")) skip_intro = 1;
+        else if (!strcmp(argv[i], "--fps") && i + 1 < argc) cncr_fps = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) {
             static char path[PATH_MAX * 2];  /* absolute: the host goes to the game folder */
             const char *s = argv[++i];

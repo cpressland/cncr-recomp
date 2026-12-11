@@ -413,7 +413,12 @@ Two things learnt doing so:
   `tools/linux/build.sh` hands the container the pads this user can open. On
   the Deck the game then finds "Steam Virtual Gamepad".
 
-Not tried yet: the Deck's controls pressed by hand (the mapping is the
-virtual controller's), Game Mode (gamescope), and the Flatpak. A windowed run
+Played by hand on the Deck's own screen (Desktop Mode, the menus and the
+tutorial): the sticks, triggers and buttons all do what the table says. The
+trackpads move the pointer too: that's Steam's desktop controller layout,
+which keeps running beside a program Steam didn't start.
+
+Not tried yet: Game Mode (gamescope), where Steam's layout for the game
+would replace the desktop one, and the Flatpak. A windowed run
 on a Deck whose screen is asleep waits for it to wake: presentation is paced
 by the display.

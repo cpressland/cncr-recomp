@@ -7,10 +7,13 @@ scripted input (CNCR_AUTO), and checks the last frame in the level (default
 6000 frames: the level is in by about 4500). --sound records what the run
 played (CNCR_WAV) and also needs 5 s of it louder than -50 dBFS
 (tools/test/sound.py). --quit clicks Quit, then Yes, and passes if the game
-ends itself, exit 0, before FRAMES (default 6000) would stop it. Needs the
-game folder and a built host, so it runs here, not in CI.
+ends itself, exit 0, before FRAMES (default 6000) would stop it. --pad goes
+into the tutorial and plays it with a virtual controller (CNCR_VPAD): walk
+with the left stick, look with the right, fire with RT; the run must reach
+its last frame (a stick held once stalled the game's message loop). Needs
+the game folder and a built host, so it runs here, not in CI.
 
-    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial] [--sound] [--quit]
+    python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial] [--sound] [--quit] [--pad]
 """
 import os
 import struct
@@ -25,6 +28,8 @@ import time
 # game draws its own, moved by DirectInput's relative counts, at twice them.
 TUTORIAL = '1500:move:150:78,1600:click,3000:move:-20:-4,3100:click'
 QUIT = '1500:move:175:237,1600:click,2400:move:-17:-75,2500:click'      # Quit, then the dialog's Yes
+PAD = TUTORIAL + ',7300:1'                                              # ...and draw the pistol
+VPAD = '6000 ly -1\n7000 ly 0\n7600 rt 1\n7700 rt 0\n7720 rx 0.8\n7820 rx 0\n'   # walk, fire, look
 
 
 def bmp_lit(path):
@@ -46,17 +51,22 @@ def bmp_lit(path):
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    tutorial, sound, quit_ = '--tutorial' in argv, '--sound' in argv, '--quit' in argv
-    argv = [a for a in argv if a not in ('--tutorial', '--sound', '--quit')]
+    tutorial, sound, quit_, pad = '--tutorial' in argv, '--sound' in argv, '--quit' in argv, '--pad' in argv
+    argv = [a for a in argv if a not in ('--tutorial', '--sound', '--quit', '--pad')]
     host, game = os.path.abspath(argv[0]), argv[1]
-    frames = int(argv[2]) if len(argv) > 2 else 6000 if tutorial or quit_ else 3000
+    frames = int(argv[2]) if len(argv) > 2 else 8000 if pad else 6000 if tutorial or quit_ else 3000
+    tutorial = tutorial or pad
     env = dict(os.environ)
     if tutorial or quit_:
-        env['CNCR_AUTO'] = QUIT if quit_ else TUTORIAL
+        env['CNCR_AUTO'] = QUIT if quit_ else PAD if pad else TUTORIAL
     with tempfile.TemporaryDirectory() as t:
         shot, wav = os.path.join(t, 'last.bmp'), os.path.join(t, 'sound.wav')
         if sound:
             env['CNCR_WAV'] = wav
+        if pad:
+            env['CNCR_VPAD'] = os.path.join(t, 'vpad.txt')
+            with open(env['CNCR_VPAD'], 'w') as f:
+                f.write(VPAD)
         start = time.time()
         r = subprocess.run([host, '--game', game, '--run', '--headless', '--windowed', '--size', '800x600',
                             '--frames', str(frames),

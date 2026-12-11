@@ -20,6 +20,15 @@ frames=${2:-3000}
 set -- -v "$repo:/src"                      # paths with spaces stay whole
 [ -n "$game" ] && set -- "$@" -v "$game:/game:ro"
 [ -e /dev/dri ] && set -- "$@" --device /dev/dri          # a real GPU, when there is one (a Steam Deck)
+# The game controllers this user can open (on a Deck, Steam's virtual
+# Xbox 360 pad): SDL finds them by scanning /dev/input, with no udev here.
+for n in /sys/class/input/event*/device/name; do
+    ev=$(basename "$(dirname "$(dirname "$n")")")
+    if grep -qiE 'pad|gamepad|joystick' "$n" 2>/dev/null && [ -r "/dev/input/$ev" ]; then
+        set -- "$@" --device "/dev/input/$ev"
+    fi
+done
+set -- "$@" -e SDL_JOYSTICK_DISABLE_UDEV=1
 run='--headless --windowed --size 800x600 --skip-intro'
 if [ "${WINDOW:-0}" = 1 ]; then
     # On this machine's screen: its X server (Xwayland under a Wayland

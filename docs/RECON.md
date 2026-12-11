@@ -386,5 +386,34 @@ with their sound, and a clean exit. The movies are stretched from 4:3 to the
 panel's 16:10, as the original would; aspect-correct movies and HUD are Phase
 9's.
 
-Not tried yet: Game Mode (gamescope), the Deck's controls (a game controller
-through DirectInput, #8), and a build outside a container (the Flatpak).
+## A game controller
+
+Renegade has no real controller support (`default_input.cfg`: "Joysticks
+are not supported"; `Combat/directinput.cpp` reads one DirectInput joystick
+as four directions and a few buttons, with no analogue look). So
+`src/host/pad.c` turns SDL's GameController into the keys and mouse the
+game's default bindings already answer, once a game frame, as tpw-recomp's
+pad.c does: the left stick W A S D, the right stick the mouse on a curve,
+the triggers the mouse buttons, the buttons the game's keys. In the
+tutorial, with a virtual controller (`CNCR_VPAD`), the left stick walks the
+player to the wall, the right stick turns the view, and RT fires the pistol;
+`tools/test/boot.py --pad` checks it.
+
+Two things learnt doing so:
+
+- **Once a frame, not once a pump.** win32hle pumps the screen at every
+  `PeekMessageA`, and the game's message loop peeks until the queue is
+  empty. Input made at every pump (a stick held over, so the mouse moving
+  every time) kept the queue from ever emptying: the game stalled at the
+  first held stick.
+- **A Steam Deck's controls**, for a program Steam didn't start, are Steam's
+  virtual Xbox 360 pad (`28de:11ff`, "Steam Virtual Gamepad"), which SDL hides
+  unless `SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD` is set. pad.c sets
+  it (at default priority, so a player's own setting wins), and
+  `tools/linux/build.sh` hands the container the pads this user can open. On
+  the Deck the game then finds "Steam Virtual Gamepad".
+
+Not tried yet: the Deck's controls pressed by hand (the mapping is the
+virtual controller's), Game Mode (gamescope), and the Flatpak. A windowed run
+on a Deck whose screen is asleep waits for it to wake: presentation is paced
+by the display.

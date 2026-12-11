@@ -152,6 +152,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     int bad = cncr_attach_dlls();
     if (bad) { fprintf(stderr, "%d modules would not attach\n", bad); return 1; }
     if (hle_screen_open(CNCR_TITLE, !windowed, cncr_headless) != 0) return 1;
+    cncr_pad_start();
     hle_exit(cncr_run_game(frames));
     return 0;
 }

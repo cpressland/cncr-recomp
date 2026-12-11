@@ -124,6 +124,7 @@ build-macos/cncr --game GAME --run --headless --windowed --frames 3000 --shot la
 python3 -I tools/test/boot.py build-macos/cncr GAME
 python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial --sound
 python3 -I tools/test/boot.py build-macos/cncr GAME --quit
+python3 -I tools/test/boot.py build-macos/cncr GAME --pad
 CNCR_WAV=sound.wav build-macos/cncr --game GAME --run --headless --frames 9000
 python3 -I tools/test/sound.py sound.wav
 ```
@@ -138,6 +139,23 @@ The game draws its own pointer, moved by DirectInput's relative counts at
 twice their size, so `move` is what aims it. In the tutorial,
 `6000:hold:w,7000:release:w` walks forward and `6100:1,6400:ldown,6700:lup`
 draws the pistol and fires it (the tutorial starts with it put away).
+A game controller (an Xbox or PlayStation pad, a Steam Deck's controls)
+plays it as the game's own keyboard and mouse, since the game has no real
+controller support of its own (`src/host/pad.c`):
+
+| Control | Does |
+|---|---|
+| left stick | move (W A S D); pressed in, walk |
+| right stick | look and aim; in a menu, the pointer; pressed in, first or third person |
+| RT / LT | fire / second fire, scope (the mouse buttons; RT clicks in menus) |
+| A / B | jump / crouch |
+| X / Y | reload / use, open, get in |
+| RB / LB | next / previous weapon |
+| d-pad | up and down zoom; left the map; right turn around |
+| Start / Back | the menu / the objectives |
+
+`CNCR_VPAD=FILE` drives a virtual one for tests (lines of `FRAME control
+value`).
 `CNCR_WAV=FILE` writes everything the game plays to a WAV, and `--headless`
 runs are silent (SDL's dummy audio driver, which still mixes in real time).
 Without `--headless` it opens a window (F11 for full screen, F12 for the

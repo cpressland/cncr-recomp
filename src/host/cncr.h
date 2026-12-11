@@ -45,6 +45,9 @@ extern int cncr_frames;
 extern int cncr_fps;
 extern const char *cncr_shot;
 
+/* pad.c: a game controller as the game's keyboard and mouse (CNCR_VPAD for tests) */
+void cncr_pad_start(void);
+
 /* audio.c: CNCR_WAV, the game's sound written to a file */
 void cncr_audio_capture(void);
 

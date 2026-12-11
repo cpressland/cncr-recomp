@@ -17,6 +17,7 @@ game=${1:-}
 frames=${2:-3000}
 set -- -v "$repo:/src"                      # paths with spaces stay whole
 [ -n "$game" ] && set -- "$@" -v "$game:/game:ro"
+[ -e /dev/dri ] && set -- "$@" --device /dev/dri          # a real GPU, when there is one (a Steam Deck)
 podman run --rm "$@" -e CNCR_AUTO="${CNCR_AUTO:-}" -w /src cncr-linux sh -c "
     cmake -S . -B build-linux -G Ninja -DGEN_DIR=/src/work/gen -DPCRECOMP=/src/work/pcrecomp \
           -DCMAKE_BUILD_TYPE=Release -DGEN_OPT=${GEN_OPT:--O1} >/dev/null &&

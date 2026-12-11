@@ -19,8 +19,8 @@ HUD, with the view turned by the mouse. The keyboard and mouse play it
 (walk, aim, fire), the sound is right (the menu's music, recorded from the
 game, matches ffmpeg's own decoding of the same MP3), and it runs in a
 window on the desktop at the display's rate, at 800x600 or larger. It
-builds and runs on Linux (arm64, in a container, drawing with Mesa's
-software Vulkan) as on the Mac. Quit on the
+builds and runs on Linux too: on a Steam Deck (x86-64, its own AMD GPU, in
+a container) and on arm64 with Mesa's software Vulkan. Quit on the
 main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
 menu, which then ignores input ([#23](https://github.com/cpressland/cncr-recomp/issues/23)). Not yet tried: full screen, a whole
 level, and Linux.
@@ -178,7 +178,11 @@ JOBS=8 GEN_OPT=-O2 tools/linux/build.sh GAME 3000
 ```
 
 The compile wants memory: a Release build (no `-g`) at `-O2` with 8 jobs
-fits in a 20 GB VM, and 2 GB ran out even at `-O1` with one. A software
+fits in a 20 GB VM, and 2 GB ran out even at `-O1` with one. On a machine
+with a GPU (`/dev/dri`) the script hands it to the container. On a Steam
+Deck, where SteamOS has Podman but no compiler, the same two commands work
+over SSH: `JOBS=4` fits its 14 GB, and the first build takes about 45
+minutes. A software
 Vulkan device draws only when `CNCR_VULKAN_ANY` says it may (the script
 sets it), so a machine with a GPU never falls back to one by accident.
 

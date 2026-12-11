@@ -363,4 +363,20 @@ as it does with no Direct3D. And the compile wants memory: 2 GB ran out even
 at `-O1` with one job, since debug information is most of it; a Release
 build at `-O2` with 8 jobs fits in 20 GB.
 
-Not tried yet: x86-64 Linux (the Steam Deck), a real GPU, a window.
+
+## The Steam Deck
+
+On a Steam Deck (SteamOS 3.9, x86-64, 8 threads, 14 GB), in the same
+container (`tools/linux/build.sh` hands it `/dev/dri`), Direct3D 8 draws on
+the Deck's own GPU through Mesa's RADV: `AMD Custom GPU 0405 (RADV
+VANGOGH)`, Vulkan 1.4. SteamOS has Podman and no compiler, so the build runs
+in the container there too: about 45 minutes with 4 jobs at `-O2`.
+
+- The main menu, 1,500 frames headless: about 375 a second, the same frame
+  as on the Mac.
+- The tutorial with scripted input: the level, the HUD, the pistol drawn and
+  fired, at about 78 to 80 frames a second unpaced, so above the Deck's
+  60 Hz screen.
+
+Not tried yet: a window on the Deck's screen (Game Mode's gamescope, or the
+desktop), its controls, and a build outside a container (the Flatpak).

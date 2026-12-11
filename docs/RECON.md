@@ -378,5 +378,13 @@ in the container there too: about 45 minutes with 4 jobs at `-O2`.
   fired, at about 78 to 80 frames a second unpaced, so above the Deck's
   60 Hz screen.
 
-Not tried yet: a window on the Deck's screen (Game Mode's gamescope, or the
-desktop), its controls, and a build outside a container (the Flatpak).
+On the Deck's screen too, in Desktop Mode (KDE Plasma on Wayland, the game
+on its Xwayland): `WINDOW=1 tools/linux/build.sh` hands the container the X
+socket, its cookie and PipeWire's PulseAudio socket. Full screen at 1280x800,
+the panel's own size, paced to it at 60.0 frames a second, both intro movies
+with their sound, and a clean exit. The movies are stretched from 4:3 to the
+panel's 16:10, as the original would; aspect-correct movies and HUD are Phase
+9's.
+
+Not tried yet: Game Mode (gamescope), the Deck's controls (a game controller
+through DirectInput, #8), and a build outside a container (the Flatpak).

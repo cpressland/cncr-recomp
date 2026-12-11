@@ -7,6 +7,8 @@
 #   tools/linux/build.sh [GAME] [FRAMES]
 #
 # CNCR_AUTO, if set, goes through to the run (scripted input, src/host/game.c).
+# WINDOW=1 runs it on this machine's screen, with sound, rather than headless
+# (DISPLAY and XAUTHORITY of the desktop session; SIZE, default 1280x800).
 #
 # JOBS (default 1), GEN_OPT (default -O1) and a Release build (no -g: debug
 # information for a lifted file is most of what compiling it takes) keep the
@@ -18,12 +20,24 @@ frames=${2:-3000}
 set -- -v "$repo:/src"                      # paths with spaces stay whole
 [ -n "$game" ] && set -- "$@" -v "$game:/game:ro"
 [ -e /dev/dri ] && set -- "$@" --device /dev/dri          # a real GPU, when there is one (a Steam Deck)
+run='--headless --windowed --size 800x600 --skip-intro'
+if [ "${WINDOW:-0}" = 1 ]; then
+    # On this machine's screen: its X server (Xwayland under a Wayland
+    # desktop, as a Steam Deck's), its cookie, and its PulseAudio socket
+    # (PipeWire's), full screen at SIZE (default 1280x800, a Deck's panel).
+    : "${DISPLAY:?WINDOW=1 needs DISPLAY (and XAUTHORITY) of the desktop session}"
+    rt=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+    set -- "$@" -v /tmp/.X11-unix:/tmp/.X11-unix -e DISPLAY="$DISPLAY" -e SDL_VIDEODRIVER=x11
+    [ -n "${XAUTHORITY:-}" ] && set -- "$@" -v "$XAUTHORITY:/run/xauth:ro" -e XAUTHORITY=/run/xauth
+    [ -S "$rt/pulse/native" ] && set -- "$@" -v "$rt/pulse/native:/run/pulse:rw" -e PULSE_SERVER=unix:/run/pulse
+    run="--size ${SIZE:-1280x800}"
+fi
 podman run --rm "$@" -e CNCR_AUTO="${CNCR_AUTO:-}" -w /src cncr-linux sh -c "
     cmake -S . -B build-linux -G Ninja -DGEN_DIR=/src/work/gen -DPCRECOMP=/src/work/pcrecomp \
           -DCMAKE_BUILD_TYPE=Release -DGEN_OPT=${GEN_OPT:--O1} >/dev/null &&
     cmake --build build-linux -j ${JOBS:-1} &&
     if [ -n '$game' ]; then
         mkdir -p /tmp/run && cp -as /game /tmp/run/game &&
-        CNCR_VULKAN_ANY=1 build-linux/cncr --game /tmp/run/game --run --headless --windowed --size 800x600 --skip-intro \
+        CNCR_VULKAN_ANY=1 build-linux/cncr --game /tmp/run/game --run $run \
             --frames $frames --shot /src/work/linux-last.bmp --verbose
     fi"

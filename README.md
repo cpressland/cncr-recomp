@@ -19,7 +19,8 @@ HUD, with the view turned by the mouse. The keyboard and mouse play it
 (walk, aim, fire), the sound is right (the menu's music, recorded from the
 game, matches ffmpeg's own decoding of the same MP3), and it runs in a
 window on the desktop at the display's rate, at 800x600 or larger. Quit on the
-main menu (and Yes) ends it, exit 0. Not yet tried: full screen, a whole
+main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
+menu, which then ignores input ([#23](https://github.com/cpressland/cncr-recomp/issues/23)). Not yet tried: full screen, a whole
 level, and Linux.
 
 ## Getting the game
@@ -140,7 +141,8 @@ runs are silent (SDL's dummy audio driver, which still mixes in real time).
 Without `--headless` it opens a window (F11 for full screen, F12 for the
 scaling, Ctrl+Cmd to let go of the mouse, which the game holds while it
 runs) paced to the display: 58 to 60 frames a second in the tutorial on an
-M1 Pro. `--size WxH` picks the display mode (800x600 by default, WWConfig's;
+M1 Pro. `--fps N` paces a headless run to N frames a second.
+`--size WxH` picks the display mode (800x600 by default, WWConfig's;
 the game keeps the last mode it ran in, and `--size` and `--windowed` win
 over it),
 `--verbose` lists each module and stub and the Direct3D 8 calls made, and

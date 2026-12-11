@@ -114,10 +114,28 @@ static void auto_tick(int f) {
 }
 
 int cncr_frames;
+int cncr_fps;                                   /* --fps: headless frames a second, at most (0: as fast as it goes) */
 static int max_frames;
 const char *cncr_shot;                          /* --shot: the last frame, as a BMP */
 
+/* --fps N: hold a headless run to N frames a second, as a window is held to
+ * the display's, so the game's own timing sees what it would on a screen. */
+static void pace(void) {
+    static struct timespec next;
+    if (cncr_fps <= 0) return;
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    long step = 1000000000L / cncr_fps;
+    if (!next.tv_sec) next = now;
+    next.tv_nsec += step;
+    while (next.tv_nsec >= 1000000000L) next.tv_nsec -= 1000000000L, next.tv_sec++;
+    long ahead = (next.tv_sec - now.tv_sec) * 1000000000L + (next.tv_nsec - now.tv_nsec);
+    if (ahead > 0) { struct timespec d = { ahead / 1000000000L, ahead % 1000000000L }; nanosleep(&d, NULL); }
+    else if (ahead < -step * 4) next = now;                  /* fell behind (a load): don't race to catch up */
+}
+
 void cncr_game_on_present(void) {
+    pace();
     cncr_frames++;
     auto_tick(cncr_frames);
     if (cncr_verbose && (cncr_frames == 1 || cncr_frames % 300 == 0)) {     /* and how fast, since the last */

@@ -42,6 +42,7 @@ void cncr_cpuid(void);                          /* cpu.c */
 int  cncr_run_game(int frames);
 void cncr_game_on_present(void);                /* each Present: the frame count, --frames */
 extern int cncr_frames;
+extern int cncr_fps;
 extern const char *cncr_shot;
 
 /* audio.c: CNCR_WAV, the game's sound written to a file */

@@ -330,3 +330,13 @@ Quit on the main menu asks "Are you sure you want to Quit to Desktop?"; Yes
 ends the game through its own shutdown, every static destructor run, to
 `ExitProcess(0)`: exit 0, 4 s from start to end headless, with no fault.
 Nothing needed changing. `tools/test/boot.py --quit` checks it.
+
+Quitting from inside a level works as far as the menu: Escape opens the
+EVA Data Link, its Quit asks "Are you sure you wish to quit the game?", and
+Yes unloads the level and returns to the main menu (for single player
+that's all `Display_End_Game_Menu` does). But that main menu then ignores
+the mouse and the keyboard, though DirectInput delivers every event and the
+game keeps running: [#23](https://github.com/cpressland/cncr-recomp/issues/23)
+has what's known. `--fps N` holds a headless run to N frames a second, as a
+window is held to the display; it made no difference to #23, but keeps a
+headless run's timing like a real one's.

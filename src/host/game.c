@@ -31,6 +31,10 @@
  *   poke:ADDR:VALUE     a dword of guest memory set (both hex), for experiments
  *   snap:PATH           Game.exe's .data (0x007F4000, 0xAE000 bytes), for
  *                       finding the game's state by what changes
+ *   count:VTABLE:N      the first N slots of the vtable at VTABLE (hex)
+ *                       counted: each slot goes through a shim that counts,
+ *                       then runs the function it held
+ *   counts              the counts so far printed, and cleared
  * From jpog-recomp's JPOG_AUTO. */
 typedef struct {
     int frame;
@@ -75,7 +79,7 @@ static void auto_parse(void) {
         if (c2) *c2++ = 0;
         snprintf(s->op, sizeof s->op, "%s", c1);
         if ((!strcmp(s->op, "move") || !strcmp(s->op, "at")) && c2) sscanf(c2, "%d:%d", &s->a, &s->b);
-        else if (!strcmp(s->op, "poke") && c2) {                        /* poke:ADDR:VALUE (hex) */
+        else if ((!strcmp(s->op, "poke") || !strcmp(s->op, "count")) && c2) {   /* poke:ADDR:VALUE, count:VTABLE:N (hex) */                        /* poke:ADDR:VALUE (hex) */
             unsigned addr = 0, value = 0;
             if (sscanf(c2, "%x:%x", &addr, &value) == 2) s->a = (int)addr, s->b = (int)value;
         }
@@ -87,6 +91,55 @@ static void auto_parse(void) {
         }
         else if (c2) snprintf(s->path, sizeof s->path, "%s", c2);      /* shot's path, hold's and release's key */
         g_nauto++;
+    }
+}
+
+/* count: vtable slots through counting shims. A slot holds a VA, and an
+ * indirect call resolves a shim's synthetic VA to the shim, which counts
+ * and runs the lifted function the slot held (it does its own ret). */
+#define MAX_COUNTED 192
+static uint32_t g_cnt_slot[MAX_COUNTED], g_cnt_va[MAX_COUNTED];
+static recomp_func_t g_cnt_fn[MAX_COUNTED];
+static unsigned g_cnt[MAX_COUNTED];
+static int g_ncounted;
+#define CNT_SHIM(i) static void cnt_shim_##i(void) { g_cnt[i]++; g_cnt_fn[i](); }
+#define CNT_LIST(X) \
+    X(0) X(1) X(2) X(3) X(4) X(5) X(6) X(7) X(8) X(9) X(10) X(11) X(12) X(13) X(14) X(15) \
+    X(16) X(17) X(18) X(19) X(20) X(21) X(22) X(23) X(24) X(25) X(26) X(27) X(28) X(29) X(30) X(31) \
+    X(32) X(33) X(34) X(35) X(36) X(37) X(38) X(39) X(40) X(41) X(42) X(43) X(44) X(45) X(46) X(47) \
+    X(48) X(49) X(50) X(51) X(52) X(53) X(54) X(55) X(56) X(57) X(58) X(59) X(60) X(61) X(62) X(63) \
+    X(64) X(65) X(66) X(67) X(68) X(69) X(70) X(71) X(72) X(73) X(74) X(75) X(76) X(77) X(78) X(79) \
+    X(80) X(81) X(82) X(83) X(84) X(85) X(86) X(87) X(88) X(89) X(90) X(91) X(92) X(93) X(94) X(95) \
+    X(96) X(97) X(98) X(99) X(100) X(101) X(102) X(103) X(104) X(105) X(106) X(107) X(108) X(109) X(110) X(111) \
+    X(112) X(113) X(114) X(115) X(116) X(117) X(118) X(119) X(120) X(121) X(122) X(123) X(124) X(125) X(126) X(127) \
+    X(128) X(129) X(130) X(131) X(132) X(133) X(134) X(135) X(136) X(137) X(138) X(139) X(140) X(141) X(142) X(143) \
+    X(144) X(145) X(146) X(147) X(148) X(149) X(150) X(151) X(152) X(153) X(154) X(155) X(156) X(157) X(158) X(159) \
+    X(160) X(161) X(162) X(163) X(164) X(165) X(166) X(167) X(168) X(169) X(170) X(171) X(172) X(173) X(174) X(175) \
+    X(176) X(177) X(178) X(179) X(180) X(181) X(182) X(183) X(184) X(185) X(186) X(187) X(188) X(189) X(190) X(191)
+CNT_LIST(CNT_SHIM)
+#define CNT_REF(i) cnt_shim_##i,
+static void (*const g_cnt_shims[MAX_COUNTED])(void) = { CNT_LIST(CNT_REF) };
+
+static void count_vtable(uint32_t vt, int n) {
+    for (int k = 0; k < n && g_ncounted < MAX_COUNTED; k++) {
+        uint32_t slot = vt + 4u * (uint32_t)k, va = MEM32(slot);
+        recomp_func_t fn = recomp_lookup(va);
+        if (!fn) { fprintf(stderr, "[game] count: slot %d of 0x%08X holds 0x%08X, not lifted; stop\n", k, vt, va); break; }
+        int i = g_ncounted++;
+        static char names[MAX_COUNTED][24];
+        snprintf(names[i], sizeof names[i], "cncr.count.%d", i);
+        win32hle_shim sh[2] = { { names[i], g_cnt_shims[i] }, { 0 } };
+        win32hle_register(sh);
+        g_cnt_slot[i] = slot, g_cnt_va[i] = va, g_cnt_fn[i] = fn;
+        MEM32(slot) = hle_resolve(names[i]);
+    }
+}
+
+static void count_report(int f) {
+    fprintf(stderr, "[game] counts at frame %d:\n", f);
+    for (int i = 0; i < g_ncounted; i++) {
+        if (g_cnt[i]) fprintf(stderr, "[game]   slot 0x%08X -> 0x%08X: %u\n", g_cnt_slot[i], g_cnt_va[i], g_cnt[i]);
+        g_cnt[i] = 0;
     }
 }
 
@@ -130,6 +183,11 @@ static void auto_tick(int f) {
             FILE *o = fopen(s->path, "wb");
             if (o) fwrite(hle_ptr((uint32_t)s->a), 1, (size_t)(uint32_t)s->b, o), fclose(o);
             fprintf(stderr, "[game] dump frame %d: 0x%08X, 0x%X bytes -> %s\n", f, (uint32_t)s->a, (uint32_t)s->b, s->path);
+        } else if (now && !strcmp(s->op, "count")) {
+            count_vtable((uint32_t)s->a, s->b);
+            fprintf(stderr, "[game] count frame %d: vtable 0x%08X, %d shims in all\n", f, (uint32_t)s->a, g_ncounted);
+        } else if (now && !strcmp(s->op, "counts")) {
+            count_report(f);
         } else if (now && !strcmp(s->op, "shot")) {
             cncr_d3d8_shot(s->path);
             fprintf(stderr, "[game] shot frame %d -> %s\n", f, s->path);

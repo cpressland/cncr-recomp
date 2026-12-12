@@ -334,12 +334,24 @@ Nothing needed changing. `tools/test/boot.py --quit` checks it.
 Quitting from inside a level works as far as the menu: Escape opens the
 EVA Data Link, its Quit asks "Are you sure you wish to quit the game?", and
 Yes unloads the level and returns to the main menu (for single player
-that's all `Display_End_Game_Menu` does). But that main menu then ignores
-the mouse and the keyboard, though DirectInput delivers every event and the
-game keeps running: [#23](https://github.com/cpressland/cncr-recomp/issues/23)
-has what's known. `--fps N` holds a headless run to N frames a second, as a
-window is held to the display; it made no difference to #23, but keeps a
-headless run's timing like a real one's.
+that's all `Display_End_Game_Menu` does), and that menu works: Options
+opens it. [#23](https://github.com/cpressland/cncr-recomp/issues/23) took
+it for dead, but the script was at fault, not the game. A menu entry takes
+the mouse only inside its title's text (`MenuEntryCtrlClass`'s `Rect`,
+Exit's is 350..375 across), not the whole bar drawn behind it, and the
+script's pointer stopped at (348, 462), two pixels short of "Exit". On
+the button-down, with no control under the pointer, `Update_Mouse_State`
+drops the focus (`Set_Focus (NULL)`) and nothing is clicked.
+
+What found it, for next time: `CNCR_AUTO`'s `count:VTABLE:N` routes the
+first N slots of a vtable through counting shims, and `counts` prints and
+clears them. On the fresh menu a click reached the entry's
+`On_LButton_Down`/`Up`; on the returned one it reached only
+`On_Kill_Focus`, so the control under the pointer was the question, and
+`snap` found the cursor (`DirectInput::CursorPos`, three floats; copies at
+0x0082FE80 and 0x0085DF78) outside every control's rect. `--fps N` holds a
+headless run to N frames a second, as a window is held to the display, so
+a headless run's timing is like a real one's.
 
 ## Linux
 

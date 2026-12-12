@@ -22,8 +22,7 @@ window on the desktop at the display's rate, at 800x600 or larger. It
 builds and runs on Linux too: on a Steam Deck (x86-64, its own AMD GPU, in
 a container) and on arm64 with Mesa's software Vulkan. Quit on the
 main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
-menu, which then ignores input ([#23](https://github.com/cpressland/cncr-recomp/issues/23)). Not yet tried: full screen, a whole
-level, and Linux.
+menu, and play goes on from there. Not yet tried: a whole level.
 
 ## Getting the game
 

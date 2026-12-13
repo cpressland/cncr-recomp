@@ -446,6 +446,11 @@ reads a loose file in Data before its archives.
 
 First run (2026-12-13, pcrecomp 84f4581, macOS, Metal), 6,000 frames into
 each: M13 (the prologue: its opening cinematic), M01–M11 all load, show
-the HUD and run with no fault, 26–49 s each headless. M11 draws some
-quads (debris, panels around the temple) as noise or stripes:
-[#31](https://github.com/cpressland/cncr-recomp/issues/31).
+the HUD and run with no fault, 26–49 s each headless.
+
+M11's first view has floating squares of grey noise and striped panels that
+looked like broken textures ([#31](https://github.com/cpressland/cncr-recomp/issues/31)).
+They are the art: bisecting the frame's draws (`CNCR_DRAWSKIP`) found them
+in 14 draws with the game's one A1R5G5B5 texture, scrolled by a texture
+transform, and that texture (`CNCR_TEXDUMP`) is `atr_scrnstat_c.tga` from
+always.dat to the byte: a monitor's static.

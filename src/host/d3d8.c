@@ -38,6 +38,7 @@
 static struct { const char *name; uint64_t n; } g_calls[MAX_METHODS];
 static int g_ncalls;
 static uint64_t g_frames;
+static unsigned g_draw_in_frame;          /* draws so far this frame (CNCR_DRAWLOG, CNCR_DRAWSKIP) */
 static struct { const char *name; int i; } g_count_cache[256];
 
 static void count(const char *name) {
@@ -600,6 +601,7 @@ M(v_Present) {                               /* (src, dst, window, dirty) */
     COUNT();
     dev_t_ *d = DEV(A32(0));
     ++g_frames;
+    g_draw_in_frame = 0;
     shots();
     gpu_present(d);
     cncr_game_on_present();
@@ -833,29 +835,60 @@ M(v_SetPaletteEntries) { COUNT(); RET(D3D_OK, 3); }
 M(v_GetPaletteEntries) { COUNT(); RET(D3DERR_INVALIDCALL, 3); }
 M(v_SetCurrentTexturePalette) { COUNT(); RET(D3D_OK, 2); }
 M(v_GetCurrentTexturePalette) { COUNT(); MEM32(A32(1)) = 0; RET(D3D_OK, 2); }
+/* CNCR_DRAWLOG=N: every draw of frame N (Present's count), one line each:
+ * what is drawn, with what, for finding the draw behind a wrong pixel. */
+/* CNCR_DRAWSKIP=A-B: draws A to B of every frame (counted from 0) not made,
+ * for finding which draw puts a wrong pixel there by bisection. */
+static int draw_skipped(void) {
+    static int a = -2, b;
+    if (a == -2) { const char *e = getenv("CNCR_DRAWSKIP"); a = -1; if (e) sscanf(e, "%d-%d", &a, &b); }
+    unsigned i = g_draw_in_frame++;
+    return a >= 0 && (int)i >= a && (int)i <= b;
+}
+static void draw_log(dev_t_ *d, const char *what, uint32_t type, uint32_t prims, uint32_t stride) {
+    static int frame = -2;
+    if (frame == -2) { const char *e = getenv("CNCR_DRAWLOG"); frame = e ? atoi(e) : -1; }
+    if (frame < 0 || (int)g_frames != frame) return;
+    unsigned n = g_draw_in_frame;
+    fprintf(stderr, "[draw %u] %s type %u prims %u vsh 0x%X stride %u psh 0x%X blend %u/%u/%u", n++, what, type, prims, d->vsh,
+            stride ? stride : d->stream[0][1], d->psh, d->rs[27], d->rs[19], d->rs[20]);
+    for (int i = 0; i < 4; i++) {
+        uint32_t t = d->tex[i];
+        if (!t && d->tss[i][1] == 1) break;                       /* D3DTOP_DISABLE */
+        res_t *r = t ? RES(t) : NULL;
+        fprintf(stderr, " | t%d %08X", i, t);
+        if (r) fprintf(stderr, " f%u %ux%u", r->format, r->width, r->height);
+        fprintf(stderr, " op %u/%u tci 0x%X ttff %u", d->tss[i][1], d->tss[i][4], d->tss[i][11], d->tss[i][24]);
+    }
+    fputc('\n', stderr);
+}
 M(v_DrawPrimitive) {                         /* (type, start vertex, primitives) */
     COUNT();
-    gpu_draw(DEV(A32(0)), A32(1), A32(3), A32(2), 0, 0, 0, 0, 0, 0, 0, 0);
+    draw_log(DEV(A32(0)), "DP", A32(1), A32(3), 0);
+    if (!draw_skipped()) gpu_draw(DEV(A32(0)), A32(1), A32(3), A32(2), 0, 0, 0, 0, 0, 0, 0, 0);
     RET(D3D_OK, 4);
 }
 M(v_DrawIndexedPrimitive) {                  /* (type, min index, vertices, start index, primitives) */
     COUNT();
     dev_t_ *d = DEV(A32(0));
-    gpu_draw(d, A32(1), A32(5), A32(4), 1, (int32_t)d->base_vertex, A32(2), A32(3), 0, 0, 0, 0);
+    draw_log(d, "DIP", A32(1), A32(5), 0);
+    if (!draw_skipped()) gpu_draw(d, A32(1), A32(5), A32(4), 1, (int32_t)d->base_vertex, A32(2), A32(3), 0, 0, 0, 0);
     RET(D3D_OK, 6);
 }
 /* The *UP draws leave stream 0 (and the indices) unset, as Direct3D does. */
 M(v_DrawPrimitiveUP) {                       /* (type, primitives, data, stride) */
     COUNT();
     dev_t_ *d = DEV(A32(0));
-    gpu_draw(d, A32(1), A32(2), 0, 0, 0, 0, 0, A32(3), A32(4), 0, 0);
+    draw_log(d, "DPUP", A32(1), A32(2), A32(4));
+    if (!draw_skipped()) gpu_draw(d, A32(1), A32(2), 0, 0, 0, 0, 0, A32(3), A32(4), 0, 0);
     d->stream[0][0] = d->stream[0][1] = 0;
     RET(D3D_OK, 5);
 }
 M(v_DrawIndexedPrimitiveUP) {                /* (type, min index, vertices, primitives, indices, format, data, stride) */
     COUNT();
     dev_t_ *d = DEV(A32(0));
-    gpu_draw(d, A32(1), A32(4), 0, 1, 0, A32(2), A32(3), A32(7), A32(8), A32(5), A32(6));
+    draw_log(d, "DIPUP", A32(1), A32(4), A32(8));
+    if (!draw_skipped()) gpu_draw(d, A32(1), A32(4), 0, 1, 0, A32(2), A32(3), A32(7), A32(8), A32(5), A32(6));
     d->stream[0][0] = d->stream[0][1] = d->indices = 0;
     RET(D3D_OK, 9);
 }

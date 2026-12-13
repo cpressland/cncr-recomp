@@ -66,3 +66,8 @@ void cncr_write_bmp(const char *path, const uint8_t *bgra, uint32_t w, uint32_t 
 
 extern const win32hle_shim cncr_d3d8_shims[];   /* d3d8.c */
 extern const win32hle_shim cncr_shims[];        /* shims.c */
+
+/* d3d8.c: the device's size, as last made or reset (0 before) */
+extern int cncr_device_w, cncr_device_h;
+/* widescreen.c: off with --no-widescreen */
+extern int cncr_widescreen;

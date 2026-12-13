@@ -454,3 +454,34 @@ They are the art: bisecting the frame's draws (`CNCR_DRAWSKIP`) found them
 in 14 draws with the game's one A1R5G5B5 texture, scrolled by a texture
 transform, and that texture (`CNCR_TEXDUMP`) is `atr_scrnstat_c.tga` from
 always.dat to the byte: a monitor's static.
+
+## Widescreen
+
+Renegade was made for 4:3, and a wider mode goes wrong three ways:
+- **The 3D view is stretched.** WW3D's `CameraClass::Set_View_Plane(hfov, vfov)` (0x00555110) with
+  vfov −1 takes the height from the camera's aspect ratio, 4:3 from its
+  constructor whatever the screen.
+- **The main menu loses its foot and logo.** Its bars and logo are a 3D
+  backdrop, and 0x004F82D0 gives its camera 45° across and 45° × h/w up,
+  so a wide screen cuts the height.
+- **Loading-screen text misses its art.** campaign.ini places it in
+  640×480, scaled by x × Right/640, while the art is a 4:3 model in the
+  middle.
+
+The HUD (corner-anchored) and the in-game dialogs lay out fine wide.
+
+`src/host/widescreen.c` replaces 0x00555110 (HOOK_FUNCTIONS). On a display
+wider than 4:3 those two kinds of call keep their 4:3 vertical view and
+widen the horizontal (hor+); any other call, such as a camera fitted to a
+dialog control's own rectangle, is unchanged. The frustum the game culls
+with is the same plane, so nothing pops at the edges. Five PATCHES in the
+loading screen (CombatGameModeClass, 0x00401897…0x00401C3B) move each
+text x into the middle 4:3 and narrow each wrap width.
+
+Checked at 1720×720, headless and on a 3440×1440 display:
+- the main menu whole;
+- M01's loading screen with every line on its panel;
+- the tutorial in proportion, with Logan's name tag over him.
+
+The 2D menus such as Single Player still lay out to the full width over the
+centred art (Back sits left of it); usable, not pretty.

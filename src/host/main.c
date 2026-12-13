@@ -76,7 +76,7 @@ static void usage(void) {
            "  --windowed    in a window (the game's RenderDeviceWindowed), not full screen\n"
            "  --fullscreen  full screen, the game's device too (without either: what the game saved last)\n"
            "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's; then what it saved)\n"
-           "  --scale N     the display's size over N, scaled up to fill it: menus and text N times larger\n"
+           "  --scale N     4:3 at the display's height over N, scaled up and letterboxed: menus and text N times larger\n"
            "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
            "  --headless    no window, and sound to no device (for tests)\n"
            "  --fps N       at most N frames a second (a headless run is otherwise unpaced)\n"
@@ -158,13 +158,18 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     int bad = cncr_attach_dlls();
     if (bad) { fprintf(stderr, "%d modules would not attach\n", bad); return 1; }
     if (hle_screen_open(CNCR_TITLE, !windowed, cncr_headless) != 0) return 1;
-    /* --scale N: the game drawn at the display's size over N (the window
-     * scales it up to fill the display), since its menus and text are laid
-     * out in pixels and come out small on a large display. Read once the
-     * window is open, on the display it opened on. */
+    /* --scale N: the game drawn at the display's height over N, at 4:3 (the
+     * window scales it up and letterboxes it), since its menus and text are
+     * laid out in pixels and come out small on a large display. 4:3 because
+     * the game is made for it: its camera assumes 4:3 (WW3D's CameraClass,
+     * stretched wider on a wide screen), its menus are laid out to the width
+     * (on a wide one their foot is off the screen), and its loading screens
+     * are 4:3 art. Read once the window is open, on its display. */
     int dw, dh;
     if (scale && !size_given && hle_screen_desktop(&dw, &dh)) {
-        width = dw / scale, height = dh / scale, size_given = 1;
+        height = dh / scale, width = height * 4 / 3, size_given = 1;
+        if (width > dw / scale) width = dw / scale, height = width * 3 / 4;   /* a display narrower than 4:3 */
+        width &= ~1, height &= ~1;
         if (width < 640 || height < 480) width = 640, height = 480;
         fprintf(stderr, "[cncr] --scale %d: %dx%d on a %dx%d display\n", scale, width, height, dw, dh);
     }

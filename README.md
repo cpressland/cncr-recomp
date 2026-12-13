@@ -133,10 +133,14 @@ python3 -I tools/test/sound.py sound.wav
 
 `--fullscreen` and `--windowed` choose for the game's device too; with
 neither, it keeps what it saved last. `--size WxH` picks the mode, and
-`--scale N` picks the display's size over N instead: the game's menus and
-text are laid out in pixels, so on a large display (3440x1440, say) they
-come out small, and `--scale 2` draws everything at 1720x720 and scales it
-up to fill the screen, twice the size and still sharp.
+`--scale N` picks one for you: 4:3, at the display's height over N, scaled
+up to fill the height and letterboxed (the bars beside it a dark blur of
+the picture). On a 3440x1440 display `--scale 2` is 960x720, the menus and
+text twice their size. 4:3 because the game is made for it: its camera
+assumes 4:3 (on a wider mode the picture is stretched), its menus are laid
+out to the width (on a wide one Quit and the logo are off the screen), and
+its loading screens are 4:3 art cut off at the sides. A wide `--size`
+still works, with all of that.
 
 Saved games go to `User/Data/save` beside the game folder, and the Load
 Game menu lists them from there.

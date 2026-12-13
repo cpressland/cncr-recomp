@@ -12,5 +12,6 @@
 #   win32hle-setthreadname win32hle: RaiseException(SetThreadName) returns (sp00nznet/pcrecomp#279)
 #   win32hle-gdi-24bpp   win32hle gdi: 24-bit DCs draw and take text (sp00nznet/pcrecomp#280)
 #   win32hle-audio-tap   win32hle dsound: hle_audio_tap, the mix as it goes out (sp00nznet/pcrecomp#281)
+#   win32hle-overlay-find win32hle: FindFirstFileA lists a folder only the overlay has (not yet proposed)
 repository=cpressland/pcrecomp
-ref=84f458179fc2b2e0538735ed93ee6c8a583d65e5
+ref=bcb35b58f2358d0d730ec0ea8718296b7f504f62

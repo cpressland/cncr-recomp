@@ -68,13 +68,15 @@ static void setup_user_dir(const char *game) {
 }
 
 static void usage(void) {
-    printf("usage: cncr [--game DIR] [--run [--frames N [--shot FILE.bmp]]] [--windowed] [--size WxH] [--headless] [--verbose] [--trace]\n"
+    printf("usage: cncr [--game DIR] [--run [--frames N [--shot FILE.bmp]]] [--windowed | --fullscreen] [--size WxH | --scale N] [--headless] [--verbose] [--trace]\n"
            "  --game DIR    the game folder (default: game)\n"
            "  --run         run the game (Game.exe)\n"
            "  --frames N    end the run, exit 0, after N frames shown\n"
            "  --shot FILE   ...and save the last of them as a BMP\n"
            "  --windowed    in a window (the game's RenderDeviceWindowed), not full screen\n"
+           "  --fullscreen  full screen, the game's device too (without either: what the game saved last)\n"
            "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's; then what it saved)\n"
+           "  --scale N     the display's size over N, scaled up to fill it: menus and text N times larger\n"
            "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
            "  --headless    no window, and sound to no device (for tests)\n"
            "  --fps N       at most N frames a second (a headless run is otherwise unpaced)\n"
@@ -86,13 +88,14 @@ static void usage(void) {
 
 __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     const char *game = "game";
-    int run = 0, frames = 0, windowed = 0, width = 800, height = 600, skip_intro = 0, size_given = 0;
+    int run = 0, frames = 0, windowed = 0, fullscreen = 0, width = 800, height = 600, skip_intro = 0, size_given = 0, scale = 0;
     setvbuf(stderr, NULL, _IONBF, 0);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--game") && i + 1 < argc) game = argv[++i];
         else if (!strcmp(argv[i], "--run")) run = 1;
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames = atoi(argv[++i]);
-        else if (!strcmp(argv[i], "--windowed")) windowed = 1;
+        else if (!strcmp(argv[i], "--windowed")) windowed = 1, fullscreen = 0;
+        else if (!strcmp(argv[i], "--fullscreen")) fullscreen = 1, windowed = 0;
         else if (!strcmp(argv[i], "--skip-intro")) skip_intro = 1;
         else if (!strcmp(argv[i], "--fps") && i + 1 < argc) cncr_fps = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) {
@@ -108,6 +111,10 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
                 fprintf(stderr, "--size wants WxH, such as 1024x768\n");
                 return 1;
             }
+        }
+        else if (!strcmp(argv[i], "--scale") && i + 1 < argc) {
+            scale = atoi(argv[++i]);
+            if (scale < 1 || scale > 8) { fprintf(stderr, "--scale wants 1 to 8\n"); return 1; }
         }
         else if (!strcmp(argv[i], "--headless")) cncr_headless = 1;
         else if (!strcmp(argv[i], "--verbose")) cncr_verbose = 1;
@@ -146,12 +153,22 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     if (chdir(full) != 0) { fprintf(stderr, "cannot enter %s\n", full); return 1; }
     cncr_seed_registry(windowed, width, height);
     setup_user_dir(full);                    /* the player's registry, over the seed */
-    cncr_display_override(windowed ? 1 : -1, size_given ? width : 0, size_given ? height : 0);
     cncr_clear_init_flag();
     if (skip_intro) cncr_skip_intro();
     int bad = cncr_attach_dlls();
     if (bad) { fprintf(stderr, "%d modules would not attach\n", bad); return 1; }
     if (hle_screen_open(CNCR_TITLE, !windowed, cncr_headless) != 0) return 1;
+    /* --scale N: the game drawn at the display's size over N (the window
+     * scales it up to fill the display), since its menus and text are laid
+     * out in pixels and come out small on a large display. Read once the
+     * window is open, on the display it opened on. */
+    int dw, dh;
+    if (scale && !size_given && hle_screen_desktop(&dw, &dh)) {
+        width = dw / scale, height = dh / scale, size_given = 1;
+        if (width < 640 || height < 480) width = 640, height = 480;
+        fprintf(stderr, "[cncr] --scale %d: %dx%d on a %dx%d display\n", scale, width, height, dw, dh);
+    }
+    cncr_display_override(windowed ? 1 : fullscreen ? 0 : -1, size_given ? width : 0, size_given ? height : 0);
     cncr_pad_start();
     hle_exit(cncr_run_game(frames));
     return 0;

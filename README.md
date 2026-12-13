@@ -120,6 +120,7 @@ sdl2 sdl2_ttf ffmpeg`). After the build:
 
 ```
 build-macos/cncr --game GAME --run --windowed
+build-macos/cncr --game GAME --run --fullscreen --scale 2
 build-macos/cncr --game GAME --run --headless --windowed --frames 3000 --shot last.bmp
 python3 -I tools/test/boot.py build-macos/cncr GAME
 python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial --sound
@@ -129,6 +130,16 @@ python3 -I tools/test/campaign.py build-macos/cncr GAME [M01 ...] [--frames N] [
 CNCR_WAV=sound.wav build-macos/cncr --game GAME --run --headless --frames 9000
 python3 -I tools/test/sound.py sound.wav
 ```
+
+`--fullscreen` and `--windowed` choose for the game's device too; with
+neither, it keeps what it saved last. `--size WxH` picks the mode, and
+`--scale N` picks the display's size over N instead: the game's menus and
+text are laid out in pixels, so on a large display (3440x1440, say) they
+come out small, and `--scale 2` draws everything at 1720x720 and scales it
+up to fill the screen, twice the size and still sharp.
+
+Saved games go to `User/Data/save` beside the game folder, and the Load
+Game menu lists them from there.
 
 `--skip-intro` sets the game's own options to skip the intro movies and
 let Escape end one. `CNCR_AUTO` plays scripted input in a headless run, for

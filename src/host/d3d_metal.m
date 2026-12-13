@@ -196,6 +196,25 @@ static void convert_row(int cv, const uint8_t *src, uint8_t *dst, uint32_t w) {
     }
 }
 
+/* CNCR_TEXDUMP=DIR: each texture's top level as it goes up, a DDS file named
+ * by the resource, its format and size, for finding one drawn wrongly. */
+static void tex_dump(res_t *o, uint32_t mem, uint32_t pitch, uint32_t slice, uint32_t w, uint32_t h) {
+    static const char *dir;
+    static int checked;
+    if (!checked) checked = 1, dir = getenv("CNCR_TEXDUMP");
+    if (!dir || o->kind != R_TEXTURE) return;
+    char path[1024];
+    static unsigned seq;
+    snprintf(path, sizeof path, "%s/%05u_%08X_f%u_%ux%u.dds", dir, seq++, (unsigned)(uintptr_t)o, o->format, w, h);
+    FILE *f = fopen(path, "wb");
+    if (!f) return;
+    uint32_t hd[32] = { 0 };
+    hd[0] = 124, hd[1] = 0x1007 | 0x8, hd[2] = h, hd[3] = w, hd[4] = pitch, hd[6] = 1;
+    hd[18] = 32, hd[20] = o->format;            /* the pixel format: D3DFMT in place of the bits (read by our own tool) */
+    fwrite("DDS ", 1, 4, f), fwrite(hd, 4, 31, f), fwrite(hle_ptr(mem), 1, slice, f);
+    fclose(f);
+}
+
 /* The levels written since they went up, up. */
 static void sync_texture(res_t *r) {
     res_t *o = owner(r);
@@ -212,6 +231,7 @@ static void sync_texture(res_t *r) {
             uint32_t w = level_dim(o->width, l), h = level_dim(o->kind == R_CUBETEXTURE ? o->width : o->height, l);
             uint32_t d = o->kind == R_VOLUMETEXTURE ? level_dim(o->depth, l) : 1;
             const uint8_t *src = (const uint8_t *)hle_ptr(mem);
+            if (l == 0) tex_dump(o, mem, pitch, slice, w, h);
             MTLRegion rg = o->kind == R_VOLUMETEXTURE ? MTLRegionMake3D(0, 0, 0, w, h, d) : MTLRegionMake2D(0, 0, w, h);
             if (fm.convert) {
                 uint8_t *tmp = malloc((size_t)w * 4 * h * d);

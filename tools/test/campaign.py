@@ -1,6 +1,6 @@
 """Each campaign mission loads and runs, headless, with no fault.
 
-    .venv/bin/python -I tools/test/campaign.py HOST GAME [MISSION ...] [--frames N] [--shots DIR]
+    .venv/bin/python -I tools/test/campaign.py HOST GAME [MISSION ...] [--frames N] [--shots DIR] [--verbose]
 
 MISSION is a map's name without .mix (M13, the prologue, and M01-M11; the
 game has no M12), all of them by default. For each, the game is run from a
@@ -90,7 +90,7 @@ def bmp_lit(path):
     return lit, w * abs(h)
 
 
-def run(host, game, mission, frames, shots):
+def run(host, game, mission, frames, shots, extra=()):
     ini = one_level(campaign_ini(game), mission)
     with tempfile.TemporaryDirectory() as t:
         g = os.path.join(t, 'game')
@@ -101,7 +101,7 @@ def run(host, game, mission, frames, shots):
         total = LOAD_FRAME + frames
         start = time.time()
         r = subprocess.run([host, '--game', g, '--run', '--headless', '--windowed', '--size', '800x600',
-                            '--skip-intro', '--frames', str(total), '--shot', shot],
+                            '--skip-intro', '--frames', str(total), '--shot', shot] + list(extra),
                            capture_output=True, text=True, timeout=1800, env=env)
         took = time.time() - start
         log = r.stdout + r.stderr
@@ -129,13 +129,15 @@ def main(argv):
         shots = os.path.abspath(argv[i + 1])
         os.makedirs(shots, exist_ok=True)
         del argv[i:i + 2]
+    extra = [a for a in argv if a == '--verbose']          # passed to the host
+    argv = [a for a in argv if a != '--verbose']
     if len(argv) < 2:
         raise SystemExit(__doc__)
     host, game = os.path.abspath(argv[0]), os.path.abspath(argv[1])
     missions = [m.upper() for m in argv[2:]] or MISSIONS
     failed = []
     for m in missions:
-        ok, what = run(host, game, m, frames, shots)
+        ok, what = run(host, game, m, frames, shots, extra)
         print(f'{m}: {"ok" if ok else "FAIL"}: {what}', flush=True)
         if not ok:
             failed.append(m)

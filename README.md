@@ -23,8 +23,7 @@ builds and runs on Linux too: on a Steam Deck (x86-64, its own AMD GPU, in
 a container) and on arm64 with Mesa's software Vulkan. Quit on the
 main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
 menu, and play goes on from there. Every campaign mission loads and runs
-(`campaign.py`); M11 draws some textures as noise. Not yet tried: playing a
-whole level through.
+(`campaign.py`). Not yet tried: playing a whole level through.
 
 ## Getting the game
 
@@ -141,6 +140,11 @@ for finding the game's state by what changes, `snap:PATH` (Game.exe's
 `.data`), `dump:ADDR:LEN:PATH` (guest memory, hex), `poke:ADDR:VALUE` (a
 dword set, for experiments), and `count:VTABLE:N` then `counts` (calls into
 a vtable's first N slots, counted and printed).
+
+For the renderer, `CNCR_TEXDUMP=DIR` writes each texture's top level as it
+goes to the GPU (Metal only; a DDS file, its D3D format in the header), `CNCR_DRAWLOG=N`
+logs every draw of frame N, and `CNCR_DRAWSKIP=A-B` leaves out draws A to B
+of every frame, to find by bisection which draw puts a pixel there.
 
 `campaign.py` starts each mission (M13, the prologue, then M01-M11) by New
 Campaign, from a scratch folder of links to GAME whose `Data/campaign.ini`

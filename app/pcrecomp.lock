@@ -4,8 +4,7 @@
 # (upstream main with each pending branch merged in), and afterwards the
 # upstream commit that has them all.
 #
-# Now: sp00nznet/pcrecomp main (a23ba8b) plus
-#   eh32-vc6-eh-prolog   lift/eh32: VC6's _EH_prolog frames (sp00nznet/pcrecomp#268)
+# Now: sp00nznet/pcrecomp main (f7aa4db, which has #268, VC6's _EH_prolog) plus
 #   win32hle-static-tls  win32hle: static TLS in every thread's TIB (not yet proposed)
 #   win32hle-eh32        win32hle: guest C++ exceptions (from the stl branch, not yet proposed)
 #   win32hle-screen-flip win32hle: hle_screen_flip (from the stl branch, not yet proposed)
@@ -14,4 +13,4 @@
 #   win32hle-gdi-24bpp   win32hle gdi: 24-bit DCs draw and take text (not yet proposed)
 #   win32hle-audio-tap   win32hle dsound: hle_audio_tap, the mix as it goes out (not yet proposed)
 repository=cpressland/pcrecomp
-ref=f8dbcb0a1927bebc0d0e4406ee1ecce2a66c24b4
+ref=84f458179fc2b2e0538735ed93ee6c8a583d65e5

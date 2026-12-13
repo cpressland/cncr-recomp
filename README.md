@@ -22,7 +22,9 @@ window on the desktop at the display's rate, at 800x600 or larger. It
 builds and runs on Linux too: on a Steam Deck (x86-64, its own AMD GPU, in
 a container) and on arm64 with Mesa's software Vulkan. Quit on the
 main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
-menu, and play goes on from there. Not yet tried: a whole level.
+menu, and play goes on from there. Every campaign mission loads and runs
+(`campaign.py`); M11 draws some textures as noise. Not yet tried: playing a
+whole level through.
 
 ## Getting the game
 
@@ -124,6 +126,7 @@ python3 -I tools/test/boot.py build-macos/cncr GAME
 python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial --sound
 python3 -I tools/test/boot.py build-macos/cncr GAME --quit
 python3 -I tools/test/boot.py build-macos/cncr GAME --pad
+python3 -I tools/test/campaign.py build-macos/cncr GAME [M01 ...] [--frames N] [--shots DIR]
 CNCR_WAV=sound.wav build-macos/cncr --game GAME --run --headless --frames 9000
 python3 -I tools/test/sound.py sound.wav
 ```
@@ -135,8 +138,14 @@ pressed for two frames (a letter, a digit, `esc`, `enter`, `space`, `tab`,
 `shift`, `ctrl`, the arrows), `hold:KEY` and `release:KEY`, `move:DX:DY`,
 `at:X:Y`, `click`, `rclick`, `ldown`/`lup`/`rdown`/`rup`, `shot:PATH`, or,
 for finding the game's state by what changes, `snap:PATH` (Game.exe's
-`.data`), `dump:ADDR:LEN:PATH` (guest memory, hex) and `poke:ADDR:VALUE` (a
-dword set, for experiments).
+`.data`), `dump:ADDR:LEN:PATH` (guest memory, hex), `poke:ADDR:VALUE` (a
+dword set, for experiments), and `count:VTABLE:N` then `counts` (calls into
+a vtable's first N slots, counted and printed).
+
+`campaign.py` starts each mission (M13, the prologue, then M01-M11) by New
+Campaign, from a scratch folder of links to GAME whose `Data/campaign.ini`
+lists only that level (the game reads a loose file in Data before its
+archives), and passes if it runs N frames into the level.
 The game draws its own pointer, moved by DirectInput's relative counts at
 twice their size, so `move` is what aims it. In the tutorial,
 `6000:hold:w,7000:release:w` walks forward and `6100:1,6400:ldown,6700:lup`
@@ -216,7 +225,7 @@ sets it), so a machine with a GPU never falls back to one by accident.
 | `tools/install/install.py` | the game folder from a Steam install: `steam.py` finds it, `manifest.py` says what it holds |
 | `tools/mix/mix.py` | the `MIX1` archives |
 | `src/host/` | the host: `loader.c` maps and binds the modules, `shims.c` the Win32 calls win32hle lacks, `registry.c` what WWConfig would write, Direct3D 8 in `d3d8.c`, `ff.c`, `dxso.c`, `d3d_metal.m` and `d3d_vulkan.c` (from jpog-recomp) |
-| `tools/test/` | `test_tools.py` needs no game files; `boot.py` runs the game |
+| `tools/test/` | `test_tools.py` needs no game files; `boot.py` runs the game, `campaign.py` each mission |
 | `tools/gen/modules.py` | the modules, their bases and builds, with `check()` |
 | `tools/gen/rebase.py` | moves a DLL to its base (from stl-recomp) |
 | `tools/gen/analyse.py` | the lift's inputs: pcrecomp's PE analysis, RTTI and disassembly, plus `data_code_ptrs.py` |

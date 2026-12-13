@@ -434,3 +434,18 @@ Not tried yet: Game Mode (gamescope), where Steam's layout for the game
 would replace the desktop one, and the Flatpak. A windowed run
 on a Deck whose screen is asleep waits for it to wake: presentation is paced
 by the display.
+
+## The campaign
+
+`tools/test/campaign.py` starts each mission by the menus (Single Player,
+Campaign, Recruit) from a scratch game folder whose `Data/campaign.ini` has
+the game's own file with `[Campaign]` cut to `0=Level MXX.mix`, `1=Score`.
+Renegade has no command line for a map, and `CampaignManager::Continue`
+walks that list, so this is the way in with nothing patched. The game
+reads a loose file in Data before its archives.
+
+First run (2026-12-13, pcrecomp 84f4581, macOS, Metal), 6,000 frames into
+each: M13 (the prologue: its opening cinematic), M01–M11 all load, show
+the HUD and run with no fault, 26–49 s each headless. M11 draws some
+quads (debris, panels around the temple) as noise or stripes:
+[#31](https://github.com/cpressland/cncr-recomp/issues/31).

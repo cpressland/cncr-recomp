@@ -5,12 +5,12 @@
 # upstream commit that has them all.
 #
 # Now: sp00nznet/pcrecomp main (f7aa4db, which has #268, VC6's _EH_prolog) plus
-#   win32hle-static-tls  win32hle: static TLS in every thread's TIB (not yet proposed)
-#   win32hle-eh32        win32hle: guest C++ exceptions (from the stl branch, not yet proposed)
-#   win32hle-screen-flip win32hle: hle_screen_flip (from the stl branch, not yet proposed)
-#   win32hle-system-d3d8 win32hle: d3d8, d3d9 and dinput8 as system modules (not yet proposed)
-#   win32hle-setthreadname win32hle: RaiseException(SetThreadName) returns (not yet proposed)
-#   win32hle-gdi-24bpp   win32hle gdi: 24-bit DCs draw and take text (not yet proposed)
-#   win32hle-audio-tap   win32hle dsound: hle_audio_tap, the mix as it goes out (not yet proposed)
+#   win32hle-static-tls  win32hle: static TLS in every thread's TIB (sp00nznet/pcrecomp#275)
+#   win32hle-eh32        win32hle: guest C++ exceptions (sp00nznet/pcrecomp#276)
+#   win32hle-screen-flip win32hle: hle_screen_flip (sp00nznet/pcrecomp#277)
+#   win32hle-system-d3d8 win32hle: d3d8, d3d9 and dinput8 as system modules (sp00nznet/pcrecomp#278)
+#   win32hle-setthreadname win32hle: RaiseException(SetThreadName) returns (sp00nznet/pcrecomp#279)
+#   win32hle-gdi-24bpp   win32hle gdi: 24-bit DCs draw and take text (sp00nznet/pcrecomp#280)
+#   win32hle-audio-tap   win32hle dsound: hle_audio_tap, the mix as it goes out (sp00nznet/pcrecomp#281)
 repository=cpressland/pcrecomp
 ref=84f458179fc2b2e0538735ed93ee6c8a583d65e5

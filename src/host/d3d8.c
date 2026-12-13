@@ -37,6 +37,7 @@
 #define MAX_METHODS 256
 static struct { const char *name; uint64_t n; } g_calls[MAX_METHODS];
 static int g_ncalls;
+int cncr_device_w, cncr_device_h;            /* the device's size, as last made or reset */
 static uint64_t g_frames;
 static unsigned g_draw_in_frame;          /* draws so far this frame (CNCR_DRAWLOG, CNCR_DRAWSKIP) */
 static struct { const char *name; int i; } g_count_cache[256];
@@ -350,6 +351,7 @@ static int take_params(dev_t_ *d, uint32_t pp) {
     }
     if (!d->params[2]) d->params[2] = 22;
     if (!d->params[3]) d->params[3] = 1;
+    cncr_device_w = (int)d->params[0], cncr_device_h = (int)d->params[1];   /* widescreen.c's aspect */
     memcpy(hle_ptr(pp), d->params, 16);
     return display_format(d->params[2]) && (!d->params[8] || is_depth(d->params[9]));
 }

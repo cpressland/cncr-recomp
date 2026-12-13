@@ -11,7 +11,9 @@ ends itself, exit 0, before FRAMES (default 6000) would stop it. --pad goes
 into the tutorial and plays it with a virtual controller (CNCR_VPAD): walk
 with the left stick, look with the right, fire with RT; the run must reach
 its last frame (a stick held once stalled the game's message loop). Needs
-the game folder and a built host, so it runs here, not in CI.
+the game folder and a built host, so it runs here, not in CI. The game runs
+from a scratch folder that links GAME, so what it writes (its settings, the
+registry, saves) goes to a scratch User/, never the player's.
 
     python3 -I tools/test/boot.py build-macos/cncr GAME [FRAMES] [--tutorial] [--sound] [--quit] [--pad]
 """
@@ -68,7 +70,13 @@ def main(argv):
             with open(env['CNCR_VPAD'], 'w') as f:
                 f.write(VPAD)
         start = time.time()
-        r = subprocess.run([host, '--game', game, '--run', '--headless', '--windowed', '--size', '800x600',
+        # A folder of links to GAME's files, not a link to GAME: the host
+        # takes the game folder's real path and writes to its ../User.
+        linked = os.path.join(t, 'root', 'game')
+        os.makedirs(linked)
+        for name in os.listdir(game):
+            os.symlink(os.path.join(os.path.abspath(game), name), os.path.join(linked, name))
+        r = subprocess.run([host, '--game', linked, '--run', '--headless', '--windowed', '--size', '800x600',
                             '--frames', str(frames),
                             '--shot', shot] + (['--skip-intro'] if tutorial or quit_ else []),
                            capture_output=True, text=True, timeout=900, env=env)

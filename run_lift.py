@@ -88,7 +88,8 @@ SETJMP_FUNCTIONS = {
 # copies, 0xE06D7363): lifted, it would RaiseException, which win32hle can't
 # dispatch; win32hle's eh32 runs the guest's catch from its own data instead.
 HOOK_FUNCTIONS = {
-    'game': {0x007CBFE4: 'cncr_setjmp3', 0x007CBF68: 'cncr_longjmp', 0x0079208A: 'hle_eh_throw'},
+    'game': {0x007CBFE4: 'cncr_setjmp3', 0x007CBF68: 'cncr_longjmp', 0x0079208A: 'hle_eh_throw',
+             0x00555110: 'cncr_set_view_plane'},          # CameraClass::Set_View_Plane(hfov, vfov): widescreen.c
     'mss32': {0x0142FCB8: 'cncr_setjmp3', 0x0142FD34: 'cncr_longjmp'},
 }
 
@@ -105,7 +106,18 @@ BIG_FUNCTION_LINES_DEFAULT = 10000
 HOT_FUNCTIONS = {}
 
 # Remaster patches: C emitted after one instruction, by module (va -> C).
-PATCHES = {}
+# The loading screen's text (CombatGameModeClass, from campaign.ini) is
+# placed at x * Right / 640: on a wide screen, outside the 4:3 art it goes
+# over. widescreen.c moves each x into the art's 4:3 and narrows each wrap.
+_WIDE_X = '{ extern void cncr_wide_x(uint32_t); cncr_wide_x(esp + 0x%X); }'
+_WIDE_W = '{ extern void cncr_wide_w(uint32_t); cncr_wide_w(esp + 0x%X); cncr_wide_w(esp + 0x%X); }'
+PATCHES = {
+    'game': {0x00401897: _WIDE_X % 0x30,             # Text2's x
+             0x004019E1: _WIDE_X % 0x28,             # Text's
+             0x00401C3B: _WIDE_X % 0x44,             # Test's
+             0x00401AD7: _WIDE_W % (0x3C, 0x2DC),    # Wrap's width, and the sentence's
+             0x00401B5D: _WIDE_W % (0x2C, 0x19C)},   # Wrap2's
+}
 
 CPUID_LIFTED = 'CPUID(eax, ebx, ecx, edx);'
 CPUID_HOST = '{ extern void cncr_cpuid(void); RECOMP_REGS_OUT(); cncr_cpuid(); RECOMP_REGS_IN(); }'

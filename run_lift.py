@@ -89,7 +89,8 @@ SETJMP_FUNCTIONS = {
 # dispatch; win32hle's eh32 runs the guest's catch from its own data instead.
 HOOK_FUNCTIONS = {
     'game': {0x007CBFE4: 'cncr_setjmp3', 0x007CBF68: 'cncr_longjmp', 0x0079208A: 'hle_eh_throw',
-             0x00555110: 'cncr_set_view_plane'},          # CameraClass::Set_View_Plane(hfov, vfov): widescreen.c
+             0x00555110: 'cncr_set_view_plane',           # CameraClass::Set_View_Plane(hfov, vfov): widescreen.c
+             0x00532900: 'cncr_set_screen_resolution'},   # Render2DClass::Set_Screen_Resolution: the menus' 4:3
     'mss32': {0x0142FCB8: 'cncr_setjmp3', 0x0142FD34: 'cncr_longjmp'},
 }
 
@@ -106,17 +107,31 @@ BIG_FUNCTION_LINES_DEFAULT = 10000
 HOT_FUNCTIONS = {}
 
 # Remaster patches: C emitted after one instruction, by module (va -> C).
-# The loading screen's text (CombatGameModeClass, from campaign.ini) is
-# placed at x * Right / 640: on a wide screen, outside the 4:3 art it goes
-# over. widescreen.c moves each x into the art's 4:3 and narrows each wrap.
-_WIDE_X = '{ extern void cncr_wide_x(uint32_t); cncr_wide_x(esp + 0x%X); }'
-_WIDE_W = '{ extern void cncr_wide_w(uint32_t); cncr_wide_w(esp + 0x%X); cncr_wide_w(esp + 0x%X); }'
+_UI_VIEWPORT = '{ extern void cncr_ui_viewport(uint32_t); cncr_ui_viewport(eax); }'
+_UI_FULL = '{ extern void cncr_ui_full(int); cncr_ui_full(%d); }'
+_RETICLE = '{ extern void cncr_reticle(uint32_t); cncr_reticle(esp + 0x1C); }'
 PATCHES = {
-    'game': {0x00401897: _WIDE_X % 0x30,             # Text2's x
-             0x004019E1: _WIDE_X % 0x28,             # Text's
-             0x00401C3B: _WIDE_X % 0x44,             # Test's
-             0x00401AD7: _WIDE_W % (0x3C, 0x2DC),    # Wrap's width, and the sentence's
-             0x00401B5D: _WIDE_W % (0x2C, 0x19C)},   # Wrap2's
+    # The menus see a virtual 4:3 screen and draw to the 4:3 in the middle
+    # (widescreen.c); the HUD sees and draws to the device.
+    'game': {0x00535549: _UI_VIEWPORT,               # Render2DClass::Render's viewport, eax its address
+             0x00670151: _UI_FULL % 1,               # CombatManager::Init: HUDClass::Init
+             0x00670152: _UI_FULL % 0,
+             0x00670E0E: _UI_FULL % 1,               # CombatManager::Think: HUDClass::Think
+             0x00670E13: _UI_FULL % 0,
+             0x00670EFF: _UI_FULL % 1,               # CombatManager::Render: HUDClass::Render,
+             0x00670F07: _UI_FULL % 0,               # and ScreenFadeManager::Render
+             0x0067DC84: _UI_FULL % 1,               # RadarManager::Init's Set_Coordinate_Range
+             0x0067DC89: _UI_FULL % 0,
+             # MultiHUDClass's names over the players (skirmish, multiplayer):
+             # Think and Render, each from one call (a jump's target, so the
+             # first instruction of each is where the device's starts).
+             0x00463BC0: _UI_FULL % 1,               # MultiHUDClass::Think
+             0x004036DC: _UI_FULL % 0,
+             0x00463130: _UI_FULL % 1,               # MultiHUDClass::Render
+             0x0040391B: _UI_FULL % 0,
+             # The reticle and its hit marker: round on a wide screen.
+             0x006AE553: _RETICLE,
+             0x006AE61F: _RETICLE},
 }
 
 CPUID_LIFTED = 'CPUID(eax, ebx, ecx, edx);'

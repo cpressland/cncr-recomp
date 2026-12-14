@@ -120,7 +120,7 @@ sdl2 sdl2_ttf ffmpeg`). After the build:
 
 ```
 build-macos/cncr --game GAME --run --windowed
-build-macos/cncr --game GAME --run --fullscreen --scale 2
+build-macos/cncr --game GAME --run --fullscreen
 build-macos/cncr --game GAME --run --headless --windowed --frames 3000 --shot last.bmp
 python3 -I tools/test/boot.py build-macos/cncr GAME
 python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial --sound
@@ -133,17 +133,20 @@ python3 -I tools/test/sound.py sound.wav
 
 `--fullscreen` and `--windowed` choose for the game's device too; with
 neither, it keeps what it saved last. `--size WxH` picks the mode, and
-`--scale N` picks the display's size over N, scaled up to fill it: the
-game's menus and text are laid out in pixels, so on a large display
-(3440x1440, say) they come out small, and `--scale 2` draws at 1720x720,
-twice the size and still sharp.
+`--scale N` picks the display's size over N, scaled up to fill it.
+
+The menus are laid out at a virtual 4:3 size about 600 lines high (the
+display's height over a whole number: 960x720 on a 1440-line display),
+scaled up into the 4:3 in the middle of the screen, so they are the same
+size and shape on any display, and the game itself draws at the display's
+full size. `--ui-scale N` picks the menus' height as the display's over N.
 
 On a display wider than 4:3 the game shows more to the sides (hor+), as a
 widescreen game would: its camera and the menus' 3D backdrops keep their
-4:3 view upwards and widen it across, and the loading screens' text is put
-back on their 4:3 art (`src/host/widescreen.c`). The HUD sits in the
-screen's corners as it always did. `--no-widescreen` is the game as made
-for 4:3: with `--scale`, drawn at 4:3 and letterboxed.
+4:3 view upwards and widen it across. The HUD sits in the screen's
+corners as it always did, with the reticle kept round
+(`src/host/widescreen.c`). `--no-widescreen` is the game as made for 4:3:
+with `--scale`, drawn at 4:3 and letterboxed.
 
 Saved games go to `User/Data/save` beside the game folder, and the Load
 Game menu lists them from there.

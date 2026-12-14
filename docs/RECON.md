@@ -539,3 +539,34 @@ quads for it and its hit marker (0x006AE553, 0x006AE61F) are narrowed by
 Sources: EA's released source (`work/CnC_Renegade`, GPL) names these;
 `wwui/dialogbase.cpp`, `wwui/screencursor.cpp`, `ww3d2/render2d.cpp`,
 `Combat/combat.cpp`, `Combat/hud.cpp`.
+
+## Field of view and frame rate (F10)
+
+Every combat camera's view comes from CCameraClass (Combat/ccamera.cpp),
+which calls CameraClass::Set_View_Plane(hfov, -1) from three places:
+CCameraClass::Apply, `Set_View_Plane(profile.FOV)` at 0x006DD77A, for play;
+and two copies of Use_Host_Model's, at 0x006DCE2E and 0x006DD062, for
+cutscenes (a host model's CAMERA bone, 75 degrees unless cinematic sniping).
+The constructor's 90 degrees (0x006DBC68) is replaced before it is seen.
+The FOVs are the profiles' in cameras.ini (always.dat): First_Person 70,
+Default and Normal 75, most vehicles 85, the Mammoth 89, Sniper 4 (a scope
+zooms between its own and that by Set_Zoom).
+
+settings.c's field of view is a ratio on the half-width, tan(F/2) /
+tan(35 degrees), applied in widescreen.c's Set_View_Plane only while
+Apply's call is in progress (PATCHES at 0x006DD778 and 0x006DD77A set and
+clear the flag). A camera asking for 65 degrees or more takes the whole
+ratio, 40 or less none, so a scope's zoom is the game's and zooming in
+moves smoothly; cutscenes, never in Apply, keep their framing. Checked in
+the tutorial at 70 and 100: more of the base in view, the reticle and the
+name tags still on the target.
+
+The frame rate: the game has no limiter of its own (mainloop.cpp sleeps
+only as a dedicated server) and moves by the time between frames
+(TimeManager::Update_Frame_Time, in whole milliseconds, a frame counted as
+a fifth of a second at most: SLOWEST_FPS 5), so a faster frame rate is the same game.
+win32hle's presenter paces flips to near 60 a second by default
+(HLE_MAX_FPS, read once at the first flip); settings.c sets it from
+cncr.ini before then, 60 or 0 for the display's refresh. Past the
+refresh it would draw frames no one sees, and the millisecond clock makes
+frames of a few milliseconds uneven, so the display's refresh is the most.

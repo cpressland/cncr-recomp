@@ -71,3 +71,4 @@ extern const win32hle_shim cncr_shims[];        /* shims.c */
 extern int cncr_device_w, cncr_device_h;
 /* widescreen.c: off with --no-widescreen */
 extern int cncr_widescreen;
+extern int cncr_ui_scale;                /* --ui-scale: menus at the height over N */

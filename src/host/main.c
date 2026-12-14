@@ -76,6 +76,7 @@ static void usage(void) {
            "  --windowed    in a window (the game's RenderDeviceWindowed), not full screen\n"
            "  --fullscreen  full screen, the game's device too (without either: what the game saved last)\n"
            "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's; then what it saved)\n"
+           "  --ui-scale N  menus at the display's height over N, in 4:3 (default: about 600 lines high)\n"
            "  --no-widescreen  a wide display as the game made it: the 4:3 view stretched\n"
            "  --scale N     the display's size over N, scaled up to fill it: menus and text N times larger\n"
            "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
@@ -116,6 +117,10 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--scale") && i + 1 < argc) {
             scale = atoi(argv[++i]);
             if (scale < 1 || scale > 8) { fprintf(stderr, "--scale wants 1 to 8\n"); return 1; }
+        }
+        else if (!strcmp(argv[i], "--ui-scale") && i + 1 < argc) {
+            cncr_ui_scale = atoi(argv[++i]);
+            if (cncr_ui_scale < 1 || cncr_ui_scale > 8) { fprintf(stderr, "--ui-scale wants 1 to 8\n"); return 1; }
         }
         else if (!strcmp(argv[i], "--no-widescreen")) cncr_widescreen = 0;
         else if (!strcmp(argv[i], "--headless")) cncr_headless = 1;

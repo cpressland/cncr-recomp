@@ -466,22 +466,46 @@ Renegade was made for 4:3, and a wider mode goes wrong three ways:
   so a wide screen cuts the height.
 - **Loading-screen text misses its art.** campaign.ini places it in
   640×480, scaled by x × Right/640, while the art is a 4:3 model in the
-  middle.
-
-The HUD (corner-anchored) and the in-game dialogs lay out fine wide.
+  middle (fixed by the menus' virtual 4:3, below).
 
 `src/host/widescreen.c` replaces 0x00555110 (HOOK_FUNCTIONS). On a display
 wider than 4:3 those two kinds of call keep their 4:3 vertical view and
 widen the horizontal (hor+); any other call, such as a camera fitted to a
 dialog control's own rectangle, is unchanged. The frustum the game culls
-with is the same plane, so nothing pops at the edges. Five PATCHES in the
-loading screen (CombatGameModeClass, 0x00401897…0x00401C3B) move each
-text x into the middle 4:3 and narrow each wrap width.
+with is the same plane, so nothing pops at the edges.
 
 Checked at 1720×720, headless and on a 3440×1440 display:
 - the main menu whole;
 - M01's loading screen with every line on its panel;
 - the tutorial in proportion, with Logan's name tag over him.
 
-The 2D menus such as Single Player still lay out to the full width over the
-centred art (Back sits left of it); usable, not pretty.
+### Menus at a virtual 4:3
+
+The WWUI dialogs lay themselves out in `Render2DClass::ScreenResolution`
+(0x008305C0), scaling their 640x480 layouts to it, and clamp the cursor
+to it; each 2D renderer maps it to the device with `Set_Coordinate_Range`,
+and `Render2DClass::Render` (0x00534FC0) draws to a viewport over the whole
+device. Laid out to a wide screen they spread past their 4:3 art (Single
+Player's Back, the main menu's entries off their bars, the pause menu).
+
+`widescreen.c` hooks `Render2DClass::Set_Screen_Resolution` (0x00532900)
+so the game sees a virtual 4:3 screen (the device's height over a whole
+number, about 600 lines or more), and a patch in `Render2DClass::Render`
+(0x00535549) moves its viewport to the largest 4:3 in the device's middle.
+So every menu, the loading screens and the in-game dialogs are drawn as at
+4:3, scaled up; the hor+ backdrop camera's middle is the same 4:3.
+
+The HUD stays at the device's size: its corners and its name tags and
+target boxes (3D points projected to the screen) are the display's. Patches
+set the device's rectangle around the calls of `HUDClass::Init`, `Think`
+and `Render` (with `ScreenFadeManager::Render`, so fades and the cinematic
+letterbox cover the screen), `RadarManager::Init`'s `Set_Coordinate_Range`,
+and `MultiHUDClass::Think` and `Render` (names over players, skirmish).
+
+The reticle is a quad 0.1 x 0.133 in clip space, round only at 4:3; the
+quads for it and its hit marker (0x006AE553, 0x006AE61F) are narrowed by
+(4/3) / the device's aspect.
+
+Sources: EA's released source (`work/CnC_Renegade`, GPL) names these;
+`wwui/dialogbase.cpp`, `wwui/screencursor.cpp`, `ww3d2/render2d.cpp`,
+`Combat/combat.cpp`, `Combat/hud.cpp`.

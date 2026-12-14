@@ -13,6 +13,7 @@
 #include <string.h>
 #include <time.h>
 
+#include <pthread.h>
 #include "win32hle.h"
 #include "cncr.h"
 
@@ -218,9 +219,46 @@ static void pace(void) {
     else if (ahead < -step * 4) next = now;                  /* fell behind (a load): don't race to catch up */
 }
 
+/* CNCR_CLOCK=FPS: the game's clocks (timeGetTime, GetTickCount,
+ * QueryPerformanceCounter) run on frames, not the wall: each Present moves
+ * them 1/FPS of a second, and each read a microsecond more (so a wait for
+ * the clock to move, between frames, still ends). The same input on the same
+ * frame then gives the same game, whatever the machine's speed: what
+ * tools/test/frames.py compares against its references. */
+static uint64_t g_clock_us, g_clock_step;
+static pthread_t g_clock_thread;            /* the thread that presents: the game's own */
+static int g_clock_main_known;
+/* Only the game's thread moves it: Miles' and the timers' threads read it as
+ * often as the host schedules them, which would make it run differently. */
+static void clock_read(void) { if (!g_clock_main_known || pthread_equal(pthread_self(), g_clock_thread)) g_clock_us++; }
+static void c_timeGetTime(void) { clock_read(); RET((uint32_t)(g_clock_us / 1000u), 0); }
+static void c_GetTickCount(void) { clock_read(); RET((uint32_t)(g_clock_us / 1000u), 0); }
+static void c_QueryPerformanceFrequency(void) { if (A32(0)) MEM32(A32(0)) = 1000000u, MEM32(A32(0) + 4) = 0; RET(1, 1); }
+static void c_QueryPerformanceCounter(void) {
+    clock_read();
+    if (A32(0)) MEM32(A32(0)) = (uint32_t)g_clock_us, MEM32(A32(0) + 4) = (uint32_t)(g_clock_us >> 32);
+    RET(1, 1);
+}
+void cncr_clock_start(void) {
+    const char *e = getenv("CNCR_CLOCK");
+    int fps = e ? atoi(e) : 0;
+    if (fps <= 0) return;
+    static const win32hle_shim shims[] = {
+        { "timeGetTime", c_timeGetTime }, { "GetTickCount", c_GetTickCount },
+        { "QueryPerformanceFrequency", c_QueryPerformanceFrequency },
+        { "QueryPerformanceCounter", c_QueryPerformanceCounter }, { 0 },
+    };
+    win32hle_register(shims);
+    g_clock_step = 1000000u / (unsigned)fps;
+    g_clock_us = 1000000u;                   /* a second in: no time of 0 */
+    fprintf(stderr, "[game] clock: %d frames a second, on frames\n", fps);
+}
+
 void cncr_game_on_present(void) {
     pace();
     cncr_frames++;
+    g_clock_us += g_clock_step;
+    if (!g_clock_main_known) g_clock_thread = pthread_self(), g_clock_main_known = 1;
     auto_tick(cncr_frames);
     if (cncr_verbose && (cncr_frames == 1 || cncr_frames % 300 == 0)) {     /* and how fast, since the last */
         static struct timespec last;
@@ -234,7 +272,7 @@ void cncr_game_on_present(void) {
     if (max_frames > 0 && cncr_frames >= max_frames) {
         fprintf(stderr, "[game] %d frames; exiting 0\n", cncr_frames);
         if (cncr_shot) fprintf(stderr, "[game] %s %s\n", cncr_d3d8_shot(cncr_shot) ? "wrote" : "could not write", cncr_shot);
-        if (cncr_verbose) cncr_d3d8_summary();
+        cncr_d3d8_summary();                        /* a test run: which methods the game used */
         hle_exit(0);
     }
 }

@@ -455,6 +455,26 @@ in 14 draws with the game's one A1R5G5B5 texture, scrolled by a texture
 transform, and that texture (`CNCR_TEXDUMP`) is `atr_scrnstat_c.tga` from
 always.dat to the byte: a monitor's static.
 
+### Reference frames
+
+`campaign.py --refs DIR` compares the main menu and each mission's frame
+250 frames after the click (just into the level) with a reference. For that
+a run has to draw the same frames each time, and with the wall clock it
+didn't: two runs of M01 differed in 5% of their pixels. `CNCR_CLOCK=FPS`
+(`src/host/game.c`) answers `timeGetTime`, `GetTickCount` and
+`QueryPerformanceCounter` from a clock that moves 1/FPS of a second each
+Present, and a microsecond each read on the game's own thread (so a wait for
+the clock to move ends; reads from Miles' and the timers' threads, as many
+as the host schedules, don't move it). Then M01 matches to the pixel. What
+is left is the sound: Miles mixes in real time, and a cutscene's pace, an
+alarm light's phase or an enemy's choice follow it, so later in a level runs
+part (M11's player killed in one run at 6,000 frames, not the other). Just
+into the level, ten missions match within 0.2% of their pixels and M07 and
+M11 within 4%; M03 now and then catches a flash of lightning. So a frame
+passes within 1% (M07 6%, M11 4%), a mission that doesn't is run once more,
+and dropping ten draws of a frame (`CNCR_DRAWSKIP=60-70`) fails M01 and M09
+both times.
+
 ## Widescreen
 
 Renegade was made for 4:3, and a wider mode goes wrong three ways:

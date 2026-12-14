@@ -145,6 +145,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
      * time (CNCR_WAV can record it), rather than the speakers. */
     if (cncr_headless) setenv("SDL_AUDIODRIVER", "dummy", 1);
     cncr_audio_capture();
+    cncr_clock_start();                      /* CNCR_CLOCK: before the runtime's clocks */
     win32hle_register(cncr_shims);           /* first: the game's own answers win */
     win32hle_register(cncr_d3d8_shims);
     win32hle_register(win32hle_eh32);

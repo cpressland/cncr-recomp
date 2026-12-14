@@ -73,3 +73,13 @@ extern int cncr_device_w, cncr_device_h;
 /* widescreen.c: off with --no-widescreen */
 extern int cncr_widescreen;
 extern int cncr_ui_scale;                /* --ui-scale: menus at the height over N */
+
+/* settings.c: F10's menu and User/cncr.ini */
+#define CNCR_SET_FOV  1                  /* given on the command line: the file's is not used */
+#define CNCR_SET_FPS  2
+#define CNCR_SET_WIDE 4
+extern int cncr_fov;                     /* degrees on foot at 4:3; 0: the game's 70 */
+extern int cncr_max_fps;                 /* 60, or 0: the display's refresh */
+void   cncr_settings_load(const char *user_dir, int given);
+void   cncr_settings_start(void);        /* F10, once the window is open */
+double cncr_fov_widen(double half_w, float hfov);

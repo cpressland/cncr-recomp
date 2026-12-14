@@ -42,6 +42,7 @@ void cncr_set_view_plane(void) {
     double screen = cncr_device_h > 0 ? (double)cncr_device_w / cncr_device_h : 4.0 / 3.0;
     int wide = cncr_widescreen && screen > 4.0 / 3.0 + 0.01;
     if (vfov == -1.0f) {
+        w = cncr_fov_widen(w, hfov);                        /* F10's field of view: gameplay only */
         float aspect = getf(cam + 0xAC);
         h = w / aspect;
         if (wide && fabsf(aspect - 4.0f / 3.0f) < 0.001f) h = w * 0.75, w = h * screen;   /* the aspect stays 4:3 */

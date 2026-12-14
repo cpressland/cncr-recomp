@@ -58,13 +58,14 @@ static void on_fault(int sig, siginfo_t *si, void *uc) {
 
 /* What the game writes goes into User/ beside the game folder: the files
  * (hle_set_overlay) and the registry (User/registry.txt). */
-static void setup_user_dir(const char *game) {
+static void setup_user_dir(const char *game, int given) {
     static char dir[PATH_MAX + 32], reg[PATH_MAX + 64];
     snprintf(dir, sizeof dir, "%s/../User", game);
     mkdir(dir, 0755);
     hle_set_overlay(game, dir);
     snprintf(reg, sizeof reg, "%s/registry.txt", dir);
     hle_reg_load(reg);
+    cncr_settings_load(dir, given);
 }
 
 static void usage(void) {
@@ -78,6 +79,8 @@ static void usage(void) {
            "  --size WxH    the display mode the game starts in (default 800x600, WWConfig's; then what it saved)\n"
            "  --ui-scale N  menus at the display's height over N, in 4:3 (default: about 600 lines high)\n"
            "  --no-widescreen  a wide display as the game made it: the 4:3 view stretched\n"
+           "  --fov N       field of view on foot, degrees across at 4:3 (the game's: 70; F10 in the game)\n"
+           "  --max-fps N   frames a second at most (default 60; 0: the display's refresh; F10 in the game)\n"
            "  --scale N     the display's size over N, scaled up to fill it: menus and text N times larger\n"
            "  --skip-intro  no intro movies, and Escape ends a movie (the game's own options)\n"
            "  --headless    no window, and sound to no device (for tests)\n"
@@ -90,7 +93,7 @@ static void usage(void) {
 
 __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     const char *game = "game";
-    int run = 0, frames = 0, windowed = 0, fullscreen = 0, width = 800, height = 600, skip_intro = 0, size_given = 0, scale = 0;
+    int run = 0, frames = 0, windowed = 0, fullscreen = 0, width = 800, height = 600, skip_intro = 0, size_given = 0, scale = 0, given = 0;
     setvbuf(stderr, NULL, _IONBF, 0);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--game") && i + 1 < argc) game = argv[++i];
@@ -122,7 +125,17 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
             cncr_ui_scale = atoi(argv[++i]);
             if (cncr_ui_scale < 1 || cncr_ui_scale > 8) { fprintf(stderr, "--ui-scale wants 1 to 8\n"); return 1; }
         }
-        else if (!strcmp(argv[i], "--no-widescreen")) cncr_widescreen = 0;
+        else if (!strcmp(argv[i], "--no-widescreen")) cncr_widescreen = 0, given |= CNCR_SET_WIDE;
+        else if (!strcmp(argv[i], "--fov") && i + 1 < argc) {
+            cncr_fov = atoi(argv[++i]), given |= CNCR_SET_FOV;
+            if (cncr_fov < 50 || cncr_fov > 130) { fprintf(stderr, "--fov wants 50 to 130 degrees (the game's is 70)\n"); return 1; }
+            if (cncr_fov == 70) cncr_fov = 0;
+        }
+        else if (!strcmp(argv[i], "--max-fps") && i + 1 < argc) {
+            cncr_max_fps = atoi(argv[++i]), given |= CNCR_SET_FPS;
+            if (cncr_max_fps < 0) { fprintf(stderr, "--max-fps wants N, or 0 for the display's refresh\n"); return 1; }
+            char v[16]; snprintf(v, sizeof v, "%d", cncr_max_fps); setenv("HLE_MAX_FPS", v, 1);
+        }
         else if (!strcmp(argv[i], "--headless")) cncr_headless = 1;
         else if (!strcmp(argv[i], "--verbose")) cncr_verbose = 1;
         else if (!strcmp(argv[i], "--trace")) win32hle_trace = 1;
@@ -160,7 +173,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     fflush(stdout);
     if (chdir(full) != 0) { fprintf(stderr, "cannot enter %s\n", full); return 1; }
     cncr_seed_registry(windowed, width, height);
-    setup_user_dir(full);                    /* the player's registry, over the seed */
+    setup_user_dir(full, given);             /* the player's registry, over the seed; cncr.ini */
     cncr_clear_init_flag();
     if (skip_intro) cncr_skip_intro();
     int bad = cncr_attach_dlls();
@@ -182,6 +195,7 @@ __attribute__((visibility("default"))) int cncr_main(int argc, char **argv) {
     }
     cncr_display_override(windowed ? 1 : fullscreen ? 0 : -1, size_given ? width : 0, size_given ? height : 0);
     cncr_pad_start();
+    cncr_settings_start();
     hle_exit(cncr_run_game(frames));
     return 0;
 }

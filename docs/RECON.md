@@ -299,6 +299,16 @@ gives a host every block the mixer sends out (`hle_audio_tap`), and
 time; before, headless runs played through the speakers.
 
 - **The intro movies** (Bink, through ffmpeg) have sound all the way through.
+- **The briefings between missions** (`R_L01.bik` and on, campaign.ini's
+  `Movie` steps) play with their sound, drawn 4:3 in the middle of a wide
+  screen (`BINKMovie` draws through `Render2DClass`, so the menus' virtual
+  4:3 covers it). Before that they were stretched across it.
+- **Speech.** M09's opening, recorded (`CNCR_WAV`, paced at 30 frames a
+  second so the real-time mixer keeps up) and cross-correlated with each of
+  the level's 70 dialogue files from always.dat (decoded by ffmpeg, 11 kHz
+  mono): three lines stand out, in order and apart, `dsgn0025` at 9.7 s
+  (0.59), `dsgn0030` at 15.1 s (0.46) and `dsgn0002` at 18.1 s (0.58), over
+  the music; the best of the rest is 0.16.
 - **The menu music** is `menu.mp3`, decoded by the lifted `Mp3dec.asi` and
   mixed by Miles. The recording, cross-correlated with ffmpeg's decoding of
   the same file, peaks at 0.96 to 1.00 at normal speed (0.29 to 0.43 at 0.9x
@@ -394,9 +404,9 @@ On the Deck's screen too, in Desktop Mode (KDE Plasma on Wayland, the game
 on its Xwayland): `WINDOW=1 tools/linux/build.sh` hands the container the X
 socket, its cookie and PipeWire's PulseAudio socket. Full screen at 1280x800,
 the panel's own size, paced to it at 60.0 frames a second, both intro movies
-with their sound, and a clean exit. The movies are stretched from 4:3 to the
-panel's 16:10, as the original would; aspect-correct movies and HUD are Phase
-9's.
+with their sound, and a clean exit. The movies were stretched from 4:3 to the
+panel's 16:10, as the original would; since the menus' virtual 4:3 (below,
+Widescreen) they are drawn in the 4:3 in the middle.
 
 ## A game controller
 

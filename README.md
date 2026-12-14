@@ -10,7 +10,7 @@ among them) with a Vulkan one. It's built on the
 [stl-recomp](https://github.com/cpressland/stl-recomp) and
 [jpog-recomp](https://github.com/cpressland/jpog-recomp).
 
-**Status: Phase 4 of [the plan](docs/PLAN.md): a level runs.** All six
+**Status: Phases 1-5 of [the plan](docs/PLAN.md) done; Phase 6 (playing it through) and Phase 9 (polish) under way.** All six
 modules (`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and Miles with its
 two software providers) lift to C with no errors, and the host runs them.
 The game plays its intro movies, draws its menus, and loads and runs the
@@ -23,7 +23,8 @@ builds and runs on Linux too: on a Steam Deck (x86-64, its own AMD GPU, in
 a container) and on arm64 with Mesa's software Vulkan. Quit on the
 main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
 menu, and play goes on from there. Every campaign mission loads and runs
-(`campaign.py`). Not yet tried: playing a whole level through.
+(`campaign.py`), and the campaign has been played for hours. Widescreen,
+menus at 4:3, a controller and F10's field of view and frame rate are in.
 
 ## Getting the game
 
@@ -149,6 +150,18 @@ corners as it always did, with the reticle kept round
 (`src/host/widescreen.c`). `--no-widescreen` is the game as made for 4:3:
 with `--scale`, drawn at 4:3 and letterboxed.
 
+F10 opens the host's settings over the game (`src/host/settings.c`), kept
+in `User/cncr.ini`:
+
+| Setting | Does |
+|---|---|
+| Field of view | on foot, degrees across a 4:3 view: the game's 70, or 80 to 110. Third person and each vehicle widen by the same ratio; a scope's zoom and cutscenes keep the game's. Hor+ adds to the sides on a wide display as before. `--fov N` |
+| Frame rate | 60 a second (the default), or the display's refresh: 120 on a ProMotion Mac, 144 or more on a fast monitor. The game moves by the time between frames, so it plays the same at either. From the next start. `--max-fps N` (0: the display's) |
+| Widescreen view | hor+, or the 4:3 view stretched (`--no-widescreen`) |
+| Full screen | as F11 |
+
+A command-line option wins over the file for that run.
+
 Saved games go to `User/Data/save` beside the game folder, and the Load
 Game menu lists them from there.
 
@@ -200,10 +213,11 @@ controller support of its own (`src/host/pad.c`):
 value`).
 `CNCR_WAV=FILE` writes everything the game plays to a WAV, and `--headless`
 runs are silent (SDL's dummy audio driver, which still mixes in real time).
-Without `--headless` it opens a window (F11 for full screen, F12 for the
-scaling, Ctrl+Cmd to let go of the mouse, which the game holds while it
-runs) paced to the display: 58 to 60 frames a second in the tutorial on an
-M1 Pro. `--fps N` paces a headless run to N frames a second.
+Without `--headless` it opens a window (F10 for the settings, F11 for
+full screen, F12 for the scaling, Ctrl+Cmd to let go of the mouse, which
+the game holds while it runs) paced to the display: 58 to 60 frames a
+second in the tutorial on an M1 Pro, or up to the display's refresh with
+`--max-fps 0`. `--fps N` paces a headless run to N frames a second.
 `--size WxH` picks the display mode (800x600 by default, WWConfig's;
 the game keeps the last mode it ran in, and `--size` and `--windowed` win
 over it),

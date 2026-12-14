@@ -110,6 +110,7 @@ HOT_FUNCTIONS = {}
 _UI_VIEWPORT = '{ extern void cncr_ui_viewport(uint32_t); cncr_ui_viewport(eax); }'
 _UI_FULL = '{ extern void cncr_ui_full(int); cncr_ui_full(%d); }'
 _RETICLE = '{ extern void cncr_reticle(uint32_t); cncr_reticle(esp + 0x1C); }'
+_FOV_CAMERA = '{ extern void cncr_fov_camera(int); cncr_fov_camera(%d); }'
 PATCHES = {
     # The menus see a virtual 4:3 screen and draw to the 4:3 in the middle
     # (widescreen.c); the HUD sees and draws to the device.
@@ -131,7 +132,9 @@ PATCHES = {
              0x0040391B: _UI_FULL % 0,
              # The reticle and its hit marker: round on a wide screen.
              0x006AE553: _RETICLE,
-             0x006AE61F: _RETICLE},
+             0x006AE61F: _RETICLE,
+             0x006DD778: _FOV_CAMERA % 1,            # CCameraClass::Apply: Set_View_Plane(profile.FOV)
+             0x006DD77A: _FOV_CAMERA % 0},
 }
 
 CPUID_LIFTED = 'CPUID(eax, ebx, ecx, edx);'

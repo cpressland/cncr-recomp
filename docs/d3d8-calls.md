@@ -110,3 +110,13 @@ expect: everything drawn with `DrawIndexedPrimitive` (it never calls
 `SetTextureStageState`, and `SetRenderTarget` for render-to-texture. It
 creates no vertex or pixel shaders anywhere, so Direct3D 8's fixed function
 (`src/host/ff.c`) is the whole of it.
+
+## Shaders: none
+
+Checked three ways (2026-12-14): EA's source has no `CreateVertexShader` or
+`CreatePixelShader`; `Game.exe` holds no shader text (`vs.1.1`, `ps.1.1`)
+and `always.dat` no shader files; and the host's tally of every method
+called (printed at the end of each `--frames` run), for all twelve campaign
+missions, shows `SetVertexShader` (with an FVF) and no shader created or
+pixel shader set. Renegade is fixed function throughout; `dxso.c` is there
+for the other games of the stack.

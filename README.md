@@ -127,6 +127,7 @@ python3 -I tools/test/boot.py build-macos/cncr GAME --tutorial --sound
 python3 -I tools/test/boot.py build-macos/cncr GAME --quit
 python3 -I tools/test/boot.py build-macos/cncr GAME --pad
 python3 -I tools/test/campaign.py build-macos/cncr GAME [M01 ...] [--frames N] [--shots DIR]
+python3 -I tools/test/campaign.py build-macos/cncr GAME --refs work/refs
 CNCR_WAV=sound.wav build-macos/cncr --game GAME --run --headless --frames 9000
 python3 -I tools/test/sound.py sound.wav
 ```
@@ -170,7 +171,12 @@ of every frame, to find by bisection which draw puts a pixel there.
 `campaign.py` starts each mission (M13, the prologue, then M01-M11) by New
 Campaign, from a scratch folder of links to GAME whose `Data/campaign.ini`
 lists only that level (the game reads a loose file in Data before its
-archives), and passes if it runs N frames into the level.
+archives), and passes if it runs N frames into the level. With `--refs DIR`
+it also compares the main menu and each mission's first frames in the level
+with references in DIR (written the first time, or with `--update-refs`), so
+a change that breaks the drawing shows. Its runs set `CNCR_CLOCK=30`: the
+game's clocks advance a thirtieth of a second a frame rather than with the
+wall, so a run draws the same frames each time.
 The game draws its own pointer, moved by DirectInput's relative counts at
 twice their size, so `move` is what aims it. In the tutorial,
 `6000:hold:w,7000:release:w` walks forward and `6100:1,6400:ldown,6700:lup`

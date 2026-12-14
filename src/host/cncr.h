@@ -40,6 +40,7 @@ void cncr_cpuid(void);                          /* cpu.c */
 
 /* game.c: run Game.exe */
 int  cncr_run_game(int frames);
+void cncr_clock_start(void);                     /* CNCR_CLOCK=FPS: clocks that run on frames */
 void cncr_game_on_present(void);                /* each Present: the frame count, --frames */
 extern int cncr_frames;
 extern int cncr_fps;

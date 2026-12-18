@@ -30,6 +30,12 @@ Windows) announces itself: five bytes of int3 or nop padding, then
 the catalog thought a function ended; 31 of D3DX's were missing, one called
 through a table inside what the catalog took for a function's body.
 
+The resource directory is never read: it holds dialog templates, strings
+and bitmaps, never a code pointer, and UTF-16 text there reads as
+addresses in a large .text (Game.exe's dialogs gave ten, some
+mid-instruction, around 0x006D03F0). pcrecomp's disasm32 skips it the same
+way since sp00nznet/pcrecomp#286.
+
     .venv/bin/python -I tools/gen/data_code_ptrs.py MODULE functions.json run_seeds.json
 
 From tpw-recomp's (by way of stl-recomp and jpog-recomp), without its
@@ -66,6 +72,12 @@ def main(exe, catalog, out):
     code = [(base + s.VirtualAddress, base + s.VirtualAddress + s.Misc_VirtualSize)
             for s in pe.sections if s.Characteristics & 0x20000000]
 
+    rd = pe.OPTIONAL_HEADER.DATA_DIRECTORY[2]          # IMAGE_DIRECTORY_ENTRY_RESOURCE
+    rsrc = (base + rd.VirtualAddress, base + rd.VirtualAddress + rd.Size) if rd.VirtualAddress and rd.Size else (0, 0)
+
+    def is_rsrc(va):
+        return rsrc[0] <= va < rsrc[1]
+
     def is_code(v):
         return any(lo <= v < hi for lo, hi in code) and img[v - base] != 0xCC
 
@@ -84,8 +96,8 @@ def main(exe, catalog, out):
         run, last = [], None
         for off in range(0, n - 3, 4):
             va = base + start + off
-            if is_text and inside(va):
-                continue                     # a function's own bytes (its jump tables are the lifter's)
+            if (is_text and inside(va)) or is_rsrc(va):
+                continue                     # a function's own bytes (its jump tables are the lifter's); resources
             v = struct.unpack_from('<I', img, start + off)[0]
             if is_code(v) and last == off - 4:
                 run.append((v, va))
@@ -109,6 +121,9 @@ def main(exe, catalog, out):
         n = min(s.Misc_VirtualSize, len(img) - start)
         run = []
         for off in range(0, n - 3, 4):
+            if is_rsrc(base + start + off):
+                run = []
+                continue
             v = struct.unpack_from('<I', img, start + off)[0]
             if is_code(v):
                 run.append((v, base + start + off))

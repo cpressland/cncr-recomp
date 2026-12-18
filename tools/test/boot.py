@@ -6,7 +6,8 @@ having shown them all, and the last frame (saved with --shot) isn't blank.
 scripted input (CNCR_AUTO), and checks the last frame in the level (default
 6000 frames: the level is in by about 4500). --sound records what the run
 played (CNCR_WAV) and also needs 5 s of it louder than -50 dBFS
-(tools/test/sound.py). --quit clicks Quit, then Yes, and passes if the game
+(tools/test/sound.py); it goes into the tutorial, since a plain boot,
+unpaced, is over in a few seconds. --quit clicks Quit, then Yes, and passes if the game
 ends itself, exit 0, before FRAMES (default 6000) would stop it. --pad goes
 into the tutorial and plays it with a virtual controller (CNCR_VPAD): walk
 with the left stick, look with the right, fire with RT; the run must reach
@@ -56,8 +57,8 @@ def main(argv):
     tutorial, sound, quit_, pad = '--tutorial' in argv, '--sound' in argv, '--quit' in argv, '--pad' in argv
     argv = [a for a in argv if a not in ('--tutorial', '--sound', '--quit', '--pad')]
     host, game = os.path.abspath(argv[0]), argv[1]
+    tutorial = tutorial or pad or sound    # a plain boot is over in a few seconds: too little to hear
     frames = int(argv[2]) if len(argv) > 2 else 8000 if pad else 6000 if tutorial or quit_ else 3000
-    tutorial = tutorial or pad
     env = dict(os.environ)
     if tutorial or quit_:
         env['CNCR_AUTO'] = QUIT if quit_ else PAD if pad else TUTORIAL

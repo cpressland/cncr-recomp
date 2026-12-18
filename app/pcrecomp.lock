@@ -4,14 +4,7 @@
 # (upstream main with each pending branch merged in), and afterwards the
 # upstream commit that has them all.
 #
-# Now: sp00nznet/pcrecomp main (f7aa4db, which has #268, VC6's _EH_prolog) plus
-#   win32hle-static-tls  win32hle: static TLS in every thread's TIB (sp00nznet/pcrecomp#275)
-#   win32hle-eh32        win32hle: guest C++ exceptions (sp00nznet/pcrecomp#276)
-#   win32hle-screen-flip win32hle: hle_screen_flip (sp00nznet/pcrecomp#277)
-#   win32hle-system-d3d8 win32hle: d3d8, d3d9 and dinput8 as system modules (sp00nznet/pcrecomp#278)
-#   win32hle-setthreadname win32hle: RaiseException(SetThreadName) returns (sp00nznet/pcrecomp#279)
-#   win32hle-gdi-24bpp   win32hle gdi: 24-bit DCs draw and take text (sp00nznet/pcrecomp#280)
-#   win32hle-audio-tap   win32hle dsound: hle_audio_tap, the mix as it goes out (sp00nznet/pcrecomp#281)
-#   win32hle-overlay-find win32hle: FindFirstFileA lists a folder only the overlay has (sp00nznet/pcrecomp#282)
-repository=cpressland/pcrecomp
-ref=bcb35b58f2358d0d730ec0ea8718296b7f504f62
+# Now: sp00nznet/pcrecomp main (5c61db4), which has all of this project's
+# (#275-#282, squashed onto main on 2026-12-17) and nothing pending.
+repository=sp00nznet/pcrecomp
+ref=5c61db4c98cded9c79acb5ff98dea9b907527f4b

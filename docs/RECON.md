@@ -244,9 +244,20 @@ and plays both intro movies through its own main loop. 40,000 frames
   WSOCK32's. `Game.exe` needs `__WSAFDIsSet` and `shutdown`, which win32hle
   lacks.
 
-`app/pcrecomp.lock` names `cpressland/pcrecomp`'s `cncr` branch: upstream
-main with each of those branches merged in. Each branch sits on upstream
-main by itself, to be proposed upstream.
+Each went upstream as its own pull request (sp00nznet/pcrecomp#275-#282),
+and all were squashed onto pcrecomp's main on 2026-12-17. `app/pcrecomp.lock`
+names upstream main again, with nothing of this project's pending.
+
+Upstream's main brought sp00nznet/pcrecomp#286 too: disasm32's data scan
+skips the PE loader tables (resources, relocations, imports), whose UTF-16
+dialog text and RVAs it had read as addresses: Game.exe's catalog went from
+31446 functions to 31159, the ones gone mostly starts invented in the
+middle of real functions. Our own
+`tools/gen/data_code_ptrs.py` read the same bytes and put some back as
+run seeds (0x006D03F0 and nine more, mid-instruction), so it skips the
+resource directory now as well: Game.exe's seeds went from 73 to 48 (25
+from the resources, such as 0x0050004D, "MP" in UTF-16, gone), the one new
+one (0x00727450) a real function start.
 
 ## The front end
 

@@ -13,6 +13,7 @@ import os
 import sys
 
 APPID = 2229890
+STEAMCMD_DIR = os.path.expanduser('~/Games/CnCRenegade')     # where README.md has steamcmd put it
 
 
 def parse_vdf(text):
@@ -66,12 +67,14 @@ def steam_roots():
     if sys.platform == 'darwin':
         roots = [os.path.join(home, 'Library', 'Application Support', 'Steam')]
     else:
-        data = os.environ.get('XDG_DATA_HOME') or os.path.join(home, '.local', 'share')
-        roots = [os.path.join(data, 'Steam'), os.path.join(home, '.steam', 'steam'),
+        # In our own Flatpak XDG_DATA_HOME is the app's; HOST_XDG_DATA_HOME, the player's.
+        data = os.environ.get('HOST_XDG_DATA_HOME') or os.environ.get('XDG_DATA_HOME') or ''
+        roots = [os.path.join(data, 'Steam') if data else '', os.path.join(home, '.local', 'share', 'Steam'),
+                 os.path.join(home, '.steam', 'steam'),
                  os.path.join(home, '.var', 'app', 'com.valvesoftware.Steam', '.local', 'share', 'Steam'),
                  os.path.join(home, 'snap', 'steam', 'common', '.local', 'share', 'Steam')]
     seen, out = set(), []
-    for r in roots:
+    for r in filter(None, roots):
         real = os.path.realpath(r)
         if os.path.isdir(os.path.join(real, 'steamapps')) and real not in seen:
             seen.add(real)
@@ -114,7 +117,8 @@ def describe(folder):
 
 
 def find():
-    """Every install of the game Steam on this machine knows of."""
+    """Every install of the game Steam on this machine knows of, then the
+    folder steamcmd was told to use, if that has it."""
     found = []
     for root in steam_roots():
         for lib in libraries(root):
@@ -123,7 +127,8 @@ def find():
                 path = os.path.join(lib, 'steamapps', 'common', state['installdir'])
                 if os.path.exists(os.path.join(path, 'Game.exe')):
                     found.append({'path': path, 'buildid': state.get('buildid')})
-    return found
+    own = describe(STEAMCMD_DIR)
+    return found + [own] if own else found
 
 
 if __name__ == '__main__':

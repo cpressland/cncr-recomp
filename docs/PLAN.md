@@ -55,7 +55,7 @@ Rough estimates; jpog's D3D8 stack should save most of the renderer phase.
 - [ ] [#8](https://github.com/cpressland/cncr-recomp/issues/8) Phase 5: sound, movies, input (1–2 weeks, alongside 4)
 - [ ] [#9](https://github.com/cpressland/cncr-recomp/issues/9) Phase 6: the single-player campaign, end to end (2–3 weeks)
 - [ ] [#10](https://github.com/cpressland/cncr-recomp/issues/10) Phase 7: multiplayer: LAN and direct IP (later)
-- [ ] [#11](https://github.com/cpressland/cncr-recomp/issues/11) Phase 8: the app: macOS, Linux Flatpak/AppImage, Steam Deck (about a week)
+- [x] [#11](https://github.com/cpressland/cncr-recomp/issues/11) Phase 8: the app: macOS, Linux Flatpak/AppImage, Steam Deck
 - [ ] [#12](https://github.com/cpressland/cncr-recomp/issues/12) Phase 9: remaster and polish (open-ended)
 - [ ] [#13](https://github.com/cpressland/cncr-recomp/issues/13) Later: install from a retail disc image
 

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Command & Conquer: Renegade
+Comment=Play Westwood's commando shooter, recompiled to run natively
+Exec=cnc-renegade
+Icon=io.cpressland.CnCRenegade
+Terminal=false
+Categories=Game;ActionGame;
+Keywords=renegade;westwood;commando;shooter;fps;

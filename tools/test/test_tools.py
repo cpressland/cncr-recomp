@@ -1,15 +1,20 @@
 """Tests of the tools that need no game files: Steam's KeyValues, MIX1, the
-pcrecomp lock, the manifests, and the lift's own tools on made-up DLLs
+pcrecomp lock, the manifests, the installer, and the lift's own tools on made-up DLLs
 (fixtures.py).
 
     .venv/bin/python -I tools/test/test_tools.py
 """
+import contextlib
+import hashlib
+import io
 import json
 import os
+import shutil
 import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import pefile
 
@@ -21,6 +26,7 @@ sys.path.insert(0, os.path.join(REPO, 'tools', 'test'))
 
 import data_code_ptrs  # noqa: E402
 import fixtures  # noqa: E402
+import install  # noqa: E402
 import manifest  # noqa: E402
 import mix  # noqa: E402
 import rebase  # noqa: E402
@@ -93,6 +99,99 @@ class Vdf(unittest.TestCase):
                 f.write(ACF)
             self.assertEqual(steam.describe(t), {'path': t, 'buildid': '17427416'})
             self.assertIsNone(steam.describe(os.path.join(t, 'steamapps')))
+
+
+class Installer(unittest.TestCase):
+    """tools/install/install.py up to the build, on a made-up game of three files."""
+
+    FILES = {'Game.exe': b'MZ the game', 'Data/always.dat': b'x' * 5000, 'Data/a b.mix': b''}
+
+    def setUp(self):
+        self.top = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.top)
+        self.steam = os.path.join(self.top, 'steam')
+        self.dest = os.path.join(self.top, 'dest')
+        for rel, data in self.FILES.items():
+            self.write(self.steam, rel, data)
+        known = {'buildid': '7', 'files': {r: [len(d), hashlib.md5(d).hexdigest()] for r, d in self.FILES.items()}}
+        self.patches = [mock.patch.object(manifest, 'load', lambda b: known if b == '7' else None),
+                        mock.patch.object(manifest, 'builds', lambda: ['7']),
+                        mock.patch.object(steam, 'find', lambda: [])]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    @staticmethod
+    def write(top, rel, data):
+        path = os.path.join(top, *rel.split('/'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(data)
+
+    def install(self, *args):
+        """main() with these arguments: its exit code and output."""
+        out = io.StringIO()
+        with mock.patch.object(sys, 'argv', ['install.py', '--dest', self.dest, *args]), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                install.main()
+                code = 0
+            except SystemExit as e:
+                code = e.code
+        return code, out.getvalue()
+
+    def test_game_folder(self):
+        code, out = self.install('--game-only', '--steam', self.steam)
+        self.assertEqual(code, 0, out)
+        self.assertIn('@done', out)
+        self.assertEqual(manifest.md5(os.path.join(self.dest, 'game', 'Data', 'always.dat')),
+                         hashlib.md5(b'x' * 5000).hexdigest())
+        # A second run, with no Steam copy there any more, has nothing to do.
+        code, out = self.install('--game-only')
+        self.assertEqual((code, '@step' in out), (0, False), out)
+        # Made again, it keeps what the player's runs wrote in it.
+        self.write(self.dest, 'game/Data/save1.sav', b'mine')
+        code, out = self.install('--game-only', '--steam', self.steam, '--force')
+        self.assertEqual(code, 0, out)
+        self.assertTrue(os.path.exists(os.path.join(self.dest, 'game', 'Data', 'save1.sav')))
+
+    def test_bad_copies(self):
+        self.write(self.steam, 'Data/always.dat', b'y' * 5000)          # the right size, not the right file
+        code, out = self.install('--game-only', '--steam', self.steam)
+        self.assertEqual(code, 1)
+        self.assertRegex(out, '(?m)^@error .*not a whole copy of build 7')
+        self.assertFalse(os.path.exists(os.path.join(self.dest, 'game')))
+        os.remove(os.path.join(self.steam, 'Data', 'always.dat'))       # a file gone: no build known
+        self.assertRegex(self.install('--game-only', '--steam', self.steam)[1], '(?m)^@error .*build unknown')
+        self.assertRegex(self.install('--game-only', '--steam', self.top)[1], '(?m)^@error .*no Game.exe')
+        self.assertRegex(self.install('--game-only')[1], '(?m)^@error no Steam install')
+
+    def test_status(self):
+        """What the launchers read: one line of JSON, with Steam's copy or without."""
+        pc = os.path.join(self.top, 'pcrecomp')
+        os.makedirs(os.path.join(pc, 'runtime', 'win32hle'))
+
+        def status():
+            code, out = self.install('--status', '--pcrecomp', pc)
+            self.assertEqual((code, out.count('\n')), (0, 1), out)
+            return json.loads(out)
+        s = status()
+        self.assertEqual((s['ready'], s['needs_game'], s['steam'], s['stale']), (False, True, '', list(install.STEPS)))
+        with mock.patch.object(steam, 'find', lambda: [{'path': self.steam, 'buildid': '7'}]):
+            self.assertEqual(status()['steam'], self.steam)
+        self.install('--game-only', '--steam', self.steam)
+        s = status()
+        self.assertEqual((s['needs_game'], s['stale']), (False, ['analysis', 'lift', 'host']))
+
+    def test_export(self):
+        """The sources the app carries hold what its installer needs."""
+        pc, out = os.path.join(self.top, 'pcrecomp'), os.path.join(self.top, 'out')
+        self.write(pc, 'runtime/win32hle/host.c', b'')
+        self.assertEqual(self.install('--export-sources', out, '--pcrecomp', pc)[0], 0)
+        for rel in ('cncr/CMakeLists.txt', 'cncr/run_lift.py', 'cncr/src/host/main.c', 'cncr/tools/gen/analyse.py',
+                    'cncr/tools/install/install.py', 'cncr/tools/install/steam.py', 'pcrecomp/runtime/win32hle/host.c'):
+            self.assertTrue(os.path.isfile(os.path.join(out, *rel.split('/'))), rel)
+        self.assertTrue([f for f in os.listdir(os.path.join(out, 'cncr', 'tools', 'install')) if f.endswith('.json')])
 
 
 class Mix(unittest.TestCase):

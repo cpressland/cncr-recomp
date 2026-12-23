@@ -10,7 +10,7 @@ among them) with a Vulkan one. It's built on the
 [stl-recomp](https://github.com/cpressland/stl-recomp) and
 [jpog-recomp](https://github.com/cpressland/jpog-recomp).
 
-**Status: Phases 1-5 of [the plan](docs/PLAN.md) done; Phase 6 (playing it through) and Phase 9 (polish) under way.** All six
+**Status: playable, as an app for macOS and for Linux and the Steam Deck. Phases 1-5 and 8 of [the plan](docs/PLAN.md) are done; Phase 6 (playing it through) and Phase 9 (polish) are under way, and multiplayer is still to come.** All six
 modules (`Game.exe` 1.037, `Scripts.dll`, `BandTest.dll`, and Miles with its
 two software providers) lift to C with no errors, and the host runs them.
 The game plays its intro movies, draws its menus, and loads and runs the
@@ -25,6 +25,46 @@ main menu (and Yes) ends it, exit 0. Quitting a level returns to the main
 menu, and play goes on from there. Every campaign mission loads and runs
 (`campaign.py`), and the campaign has been played for hours. Widescreen,
 menus at 4:3, a controller and F10's field of view and frame rate are in.
+
+## Install
+
+You need your own Steam copy of the game ([below](#getting-the-game)): none of
+it is in the app, which builds the game from your copy on your computer the
+first time it runs, and only reads that copy.
+
+**macOS** (Apple silicon, macOS 26 or later):
+
+```
+curl -fsSL https://github.com/cpressland/cncr-recomp/releases/latest/download/install.sh | sh
+```
+
+or the disk image from [the latest release](https://github.com/cpressland/cncr-recomp/releases/latest):
+the app isn't notarized, so the first time, open it from System Settings →
+Privacy & Security → **Open Anyway**. It asks for Apple's Command Line Tools
+if the Mac hasn't them, takes about 10 minutes to build the game, and checks
+for its own updates.
+
+**Linux and the Steam Deck**, as a Flatpak:
+
+```
+flatpak install --user https://flatpak.cpressland.io/io.cpressland.CnCRenegade.flatpakref
+```
+
+or as an AppImage (`CnC-Renegade-x86_64.AppImage` or `-aarch64`) from
+[the releases](https://github.com/cpressland/cncr-recomp/releases). On a Deck,
+do that in Desktop Mode, build the game there, then add it to Steam (*Add a
+Non-Steam Game*) to play it from Game Mode. The build takes up to an hour on a
+Deck, and works in either mode.
+
+It finds the copy that Steam installed (SD cards and the Flatpak Steam
+included) or that steamcmd put in `~/Games/CnCRenegade`. For one anywhere
+else, choose its folder: **Use Files I Already Have** on a Mac, **Choose
+Folder** on Linux.
+
+| | macOS | Linux |
+|---|---|---|
+| The game, its build, `User/` (saves, settings) | `~/Library/Application Support/CnC Renegade` | `~/.var/app/io.cpressland.CnCRenegade/data/cnc-renegade` (Flatpak), `~/.local/share/cnc-renegade` (AppImage) |
+| Logs: `cncr.log`, `install.log` | `~/Library/Logs/CnC Renegade` | `logs/` in that folder |
 
 ## Getting the game
 
@@ -56,28 +96,33 @@ steamcmd +@sSteamCmdForcePlatformType windows +force_install_dir "$HOME/Games/Cn
 The first time, it asks for your password and Steam Guard code. 1.5 GB
 downloads to `~/Games/CnCRenegade`.
 
-## The game folder
+## Building it without the app
 
-You need Python 3.10+ and [uv](https://docs.astral.sh/uv/):
+You need Python 3.10+ and [uv](https://docs.astral.sh/uv/), CMake, Ninja, a C
+compiler, SDL2 and SDL2_ttf, ffmpeg for the movies (`brew install cmake ninja
+sdl2 sdl2_ttf ffmpeg`), and pcrecomp at `app/pcrecomp.lock`'s commit, in
+`work/pcrecomp` (or `PCRECOMP=DIR`):
 
 ```
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+git clone https://github.com/sp00nznet/pcrecomp work/pcrecomp
+git -C work/pcrecomp checkout $(sed -n 's/^ref=//p' app/pcrecomp.lock)
 .venv/bin/python -I tools/install/install.py --steam ~/Games/CnCRenegade
 ```
 
-Leave out `--steam` to use the copy the Steam client installed (it looks
-through Steam's library folders, the Flatpak and Snap Steams included). Or
-use `--steamcmd YOUR_STEAM_NAME` to fetch the game with steamcmd first, into
-`~/Games/CnCRenegade` (`--steamcmd-dir` for elsewhere).
+This is what the app runs. Leave out `--steam` to use the copy the Steam
+client installed (it looks through Steam's library folders, the Flatpak and
+Snap Steams included). Or use `--steamcmd YOUR_STEAM_NAME` to fetch the game
+with steamcmd first, into `~/Games/CnCRenegade` (`--steamcmd-dir` for
+elsewhere).
 
 It checks all 57 files play needs (1.37 GB: `Game.exe`, the DLLs lifted with
 it, the fonts, and `Data/`) against `tools/install/manifest_17427416.json`,
-then copies them into `game/` in `~/Library/Application Support/CnC Renegade`
-on a Mac, or `~/.local/share/cnc-renegade` on Linux (`--dest` for elsewhere).
-On a Mac the copy is an APFS clone, so it takes seconds and no extra space.
-Your Steam install is only read, never changed. Run it again and it does
-nothing unless the build or the folder changed; `--status` says what a run
-would redo. Saves and settings in `game/` survive a reinstall.
+copies them into `game/` in the app's folder (`--dest` for elsewhere), then
+analyses, lifts and compiles them into `build/` beside it. On a Mac the copy
+is an APFS clone, so it takes seconds and no extra space. Your Steam install
+is only read, never changed. Run it again and it redoes only what is out of
+date; `--status` says what that is, and `--game-only` stops at `game/`.
 
 `tools/mix/mix.py` lists and extracts the game's `MIX1` archives (`list`,
 `extract`, `summary`), for looking into the data.
@@ -90,15 +135,7 @@ planned for once the Steam version is done
 
 ## The lift
 
-You need CMake, Ninja, a C compiler, and pcrecomp at `app/pcrecomp.lock`'s
-commit, in `work/pcrecomp` (or `PCRECOMP=DIR`):
-
-```
-git clone https://github.com/sp00nznet/pcrecomp work/pcrecomp
-git -C work/pcrecomp checkout $(sed -n 's/^ref=//p' app/pcrecomp.lock)
-```
-
-Then, with `GAME` the game folder (`game/` above):
+The same steps by hand, for working on them, with `GAME` the game folder (`game/` above):
 
 ```
 .venv/bin/python -I tools/gen/modules.py GAME            # the modules are the supported build
@@ -116,8 +153,7 @@ compiles the lifted C.
 
 ## Running it
 
-The host needs SDL2 and SDL2_ttf, and ffmpeg for the movies (`brew install
-sdl2 sdl2_ttf ffmpeg`). After the build:
+After the build:
 
 ```
 build-macos/cncr --game GAME --run --windowed
@@ -259,10 +295,10 @@ The others need the game: `boot.py`, `campaign.py` and `sound.py` in
 
 Before a tag, on a computer with the game, one command builds this checkout
 with the locked pcrecomp in `work/release-check` and tests it all: the two
-above, then it boots it, quits from the menu, plays the tutorial and runs every mission:
+above, then boots it, quits from the menu, plays the tutorial and runs every mission:
 
 ```
-tools/test/release_check.sh GAME
+tools/test/release_check.sh GAME            # a Steam install, or game/
 ```
 
 Each Monday `.github/workflows/pcrecomp-next.yml` runs the checks that need no
@@ -292,11 +328,29 @@ default, a Deck's panel). A software
 Vulkan device draws only when `CNCR_VULKAN_ANY` says it may (the script
 sets it), so a machine with a GPU never falls back to one by accident.
 
+## The app
+
+`app/build-app.sh` makes `build-app/CnC Renegade.app`, and with
+`CNCR_SNAPSHOT=DIR` the app draws its setup window in each state to PNGs.
+`app/linux/build-flatpak.sh OUT` and `app/linux/build-appimage.sh OUT` make
+the Linux ones, whose launcher does the same with `CNCR_LAUNCHER_SHOT=FILE.bmp`
+and `CNCR_LAUNCHER_STATE`. Each carries the sources and tools that build the
+game, and none of the game.
+
+A release is a signed tag, `vX.Y.Z`, after `tools/test/release_check.sh`. CI
+then builds and publishes the Mac app (`release.yml`), the AppImages
+(`appimage.yml`) and the Flatpak (`flatpak.yml`, which hands it to
+[cpressland/flatpak](https://github.com/cpressland/flatpak)). The Mac's
+updates (Sparkle) are signed with the `SPARKLE_PRIVATE_KEY` secret, whose
+public half is `app/sparkle-public-key.txt`; `app/publish.sh` puts files on
+the release and marks it latest once the Mac's are there.
+
 ## Layout
 
 | Path | What |
 |---|---|
-| `tools/install/install.py` | the game folder from a Steam install: `steam.py` finds it, `manifest.py` says what it holds |
+| `app/` | the Mac app (`Launcher/`, Swift), the Linux one (`linux/`: `launcher.c`, Flatpak, AppImage), and their build and release scripts |
+| `tools/install/install.py` | a Steam install to the built game: `steam.py` finds it, `manifest.py` says what it holds |
 | `tools/mix/mix.py` | the `MIX1` archives |
 | `src/host/` | the host: `loader.c` maps and binds the modules, `shims.c` the Win32 calls win32hle lacks, `registry.c` what WWConfig would write, Direct3D 8 in `d3d8.c`, `ff.c`, `dxso.c`, `d3d_metal.m` and `d3d_vulkan.c` (from jpog-recomp) |
 | `tools/test/` | `test_tools.py` and `host_build.sh` need no game files; `boot.py` runs the game, `campaign.py` each mission |

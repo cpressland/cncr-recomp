@@ -257,6 +257,18 @@ together, so run it when the lock moves.
 The others need the game: `boot.py`, `campaign.py` and `sound.py` in
 `tools/test/` (Running it, above).
 
+Before a tag, on a computer with the game, one command builds this checkout
+with the locked pcrecomp in `work/release-check` and tests it all: the two
+above, then it boots it, quits from the menu, plays the tutorial and runs every mission:
+
+```
+tools/test/release_check.sh GAME
+```
+
+Each Monday `.github/workflows/pcrecomp-next.yml` runs the checks that need no
+game on upstream pcrecomp's newest `main` (`tools/test/pcrecomp_next.sh`), so
+a change there that does not fit shows before the lock moves.
+
 ## Linux
 
 `tools/linux/Containerfile` is a Debian with what the build needs and Mesa's

@@ -61,7 +61,7 @@ else:
 
 # Bumped when what the game folder step does changes, so every install redoes it.
 GAME_VERSION = 1
-SPACE_NEEDED = 6 << 30       # the game folder, analysis, lifted C and build at peak
+SPACE_NEEDED = 4 << 30       # the game folder, analysis, lifted C and build at peak
 
 # What the build needs of each tree: what the app carries, and what is staged.
 SOURCES = {'cncr': ('CMakeLists.txt', 'run_lift.py', 'src/host', 'tools/gen', 'tools/install'),

@@ -84,7 +84,7 @@ private struct Choose: View {
         VStack(alignment: .leading, spacing: 14) {
             if installer.steam != nil {
                 Text("It is built from your own Steam copy, which is only read. That takes about 10 minutes "
-                     + "and 6 GB of space; your Mac stays free to use meanwhile.")
+                     + "and 4 GB of space; your Mac stays free to use meanwhile.")
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("It is built from your own Steam copy of Command & Conquer Renegade. Steam on a Mac won't "

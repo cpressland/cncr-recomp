@@ -84,4 +84,5 @@ jobs:
           path: up
 
       - name: Publish
-        run: app/publish.sh "Command & Conquer: Renegade ${GITHUB_REF_NAME#v}" up/*.AppImage
+        run: |
+          app/publish.sh "Command & Conquer: Renegade ${GITHUB_REF_NAME#v}" up/*.AppImage

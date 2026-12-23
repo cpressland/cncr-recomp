@@ -53,8 +53,8 @@ flatpak install --user https://flatpak.cpressland.io/io.cpressland.CnCRenegade.f
 or as an AppImage (`CnC-Renegade-x86_64.AppImage` or `-aarch64`) from
 [the releases](https://github.com/cpressland/cncr-recomp/releases). On a Deck,
 do that in Desktop Mode, build the game there, then add it to Steam (*Add a
-Non-Steam Game*) to play it from Game Mode. The build takes up to an hour on a
-Deck, and works in either mode.
+Non-Steam Game*) to play it from Game Mode. The build takes about half an hour
+on a Deck, and works in either mode.
 
 It finds the copy that Steam installed (SD cards and the Flatpak Steam
 included) or that steamcmd put in `~/Games/CnCRenegade`. For one anywhere

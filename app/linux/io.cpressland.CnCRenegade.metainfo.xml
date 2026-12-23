@@ -17,7 +17,7 @@
     <p>
       The first time it runs, it builds the game from your own Steam copy
       (Command &amp; Conquer Renegade, installed there with any Proton), which
-      takes 10 to 60 minutes. Without that copy there is nothing to play.
+      takes 10 to 30 minutes. Without that copy there is nothing to play.
     </p>
   </description>
   <launchable type="desktop-id">io.cpressland.CnCRenegade.desktop</launchable>

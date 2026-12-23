@@ -505,7 +505,7 @@ static void draw(void) {
         if (*S.steam) {
             text(F_BODY, 48, y, W - 96, SOFT, "The game is built on this computer, once, before its first run, "
                  "from your own Steam copy, which is only read.\n\n"
-                 "That takes 10 minutes on a fast computer and up to an hour on a Steam Deck, and about 4 GB of space.");
+                 "That takes 10 minutes on a fast computer and half an hour on a Steam Deck, and about 4 GB of space.");
             text(F_SMALL, 48, y + 190, W - 96, DIM, "Your copy: %s", S.steam);
             buttons(3, "Quit", A_QUIT, "Another Folder", A_BROWSE, "Build", A_BUILD);
         } else {

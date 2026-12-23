@@ -240,6 +240,23 @@ The lift doesn't use them.
 | `Mss32.dll` | `0x01400000` (moved from `0x21100000`) | Miles Sound System 6.1c |
 | `Mssfast.m3d`, `Mp3dec.asi` | `0x01500000`, `0x01600000` | Miles' software 3D and MP3 decoder, loaded by Miles |
 
+## Tests
+
+Two need no game files, and CI runs them on each pull request
+(`.github/workflows/ci.yml`):
+
+```
+.venv/bin/python -I tools/test/test_tools.py       # the tools, on made-up inputs (fixtures.py)
+PCRECOMP=../pcrecomp tools/test/host_build.sh      # the host, on a stand-in for the lifted code
+```
+
+`host_build.sh` is the real CMake build with no lifted functions: it shows
+that the host and `app/pcrecomp.lock`'s pcrecomp compile, link and start
+together, so run it when the lock moves.
+
+The others need the game: `boot.py`, `campaign.py` and `sound.py` in
+`tools/test/` (Running it, above).
+
 ## Linux
 
 `tools/linux/Containerfile` is a Debian with what the build needs and Mesa's
@@ -270,7 +287,7 @@ sets it), so a machine with a GPU never falls back to one by accident.
 | `tools/install/install.py` | the game folder from a Steam install: `steam.py` finds it, `manifest.py` says what it holds |
 | `tools/mix/mix.py` | the `MIX1` archives |
 | `src/host/` | the host: `loader.c` maps and binds the modules, `shims.c` the Win32 calls win32hle lacks, `registry.c` what WWConfig would write, Direct3D 8 in `d3d8.c`, `ff.c`, `dxso.c`, `d3d_metal.m` and `d3d_vulkan.c` (from jpog-recomp) |
-| `tools/test/` | `test_tools.py` needs no game files; `boot.py` runs the game, `campaign.py` each mission |
+| `tools/test/` | `test_tools.py` and `host_build.sh` need no game files; `boot.py` runs the game, `campaign.py` each mission |
 | `tools/gen/modules.py` | the modules, their bases and builds, with `check()` |
 | `tools/gen/rebase.py` | moves a DLL to its base (from stl-recomp) |
 | `tools/gen/analyse.py` | the lift's inputs: pcrecomp's PE analysis, RTTI and disassembly, plus `data_code_ptrs.py` |

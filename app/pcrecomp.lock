@@ -4,7 +4,7 @@
 # (upstream main with each pending branch merged in), and afterwards the
 # upstream commit that has them all.
 #
-# Now: sp00nznet/pcrecomp main (5c61db4), which has all of this project's
-# (#275-#282, squashed onto main on 2026-12-17) and nothing pending.
+# Now: sp00nznet/pcrecomp main of 2026-12-23 (44e637c), with nothing of this
+# project's pending (#275-#282 were squashed onto main on 2026-12-17).
 repository=sp00nznet/pcrecomp
-ref=5c61db4c98cded9c79acb5ff98dea9b907527f4b
+ref=44e637c0e9f5b07e524992b7aab6c353dfb7642e
